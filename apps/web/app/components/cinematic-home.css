@@ -1,0 +1,115 @@
+/* Cinematic is an independent homepage design, using Maestro colours and assets. */
+.maestro-site.cinematic-home{background:#071b14;color:#f3f4eb;overflow:hidden}
+.cinematic-home .cin-header{position:absolute;z-index:25;top:20px;inset-inline:max(22px,calc((100vw - 1280px)/2));height:68px;padding:7px 10px 7px 23px;border:1px solid #e2c78270;border-radius:16px;background:#0a291eea;box-shadow:0 12px 40px #0005;backdrop-filter:blur(18px)}
+.cinematic-home .cin-header>a img{width:142px;max-height:48px}
+.cinematic-home .cin-header>div{gap:10px}
+.maestro-site .cin-header-cta{display:inline-flex;align-items:center;gap:12px;padding:13px 18px;background:#dbba75;color:#112b20;border-radius:10px;font-size:13px;font-weight:700;white-space:nowrap}
+.cin-hero{position:relative;min-height:780px;height:min(940px,100vh);display:flex;align-items:center;overflow:hidden}
+.cin-hero-media,.cin-hero-shade{position:absolute;inset:0}
+.cin-hero-media{background:url('/assets/maestro/patrol.jpg') center/cover}
+.cin-hero-media video{width:100%;height:100%;object-fit:cover}
+.cin-hero-shade{background:linear-gradient(90deg,#031710e8 0%,#061c16a8 50%,#061c1545 100%),linear-gradient(0deg,#071b14 1%,transparent 45%)}
+[dir=rtl] .cin-hero-shade{background:linear-gradient(270deg,#031710e8 0%,#061c16a8 50%,#061c1545 100%),linear-gradient(0deg,#071b14 1%,transparent 45%)}
+.cin-hero-body{position:relative;z-index:1;width:min(1280px,100%);margin:auto;padding:135px 44px 160px}
+.cin-hero-topline{display:flex;align-items:center;gap:22px}.cin-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border:1px solid #dfc17c75;border-radius:999px;background:#072219a3;color:#f1ddaf;font-size:10px;font-weight:700;letter-spacing:.15em}.cin-pill i{width:6px;height:6px;background:#dfbf77;border-radius:50%}.cin-index{color:#e2e5da;font-size:10px;letter-spacing:.16em}
+.maestro-site.cinematic-home .cin-hero h1{margin:25px 0!important;color:#fff;font-size:clamp(68px,9vw,125px);font-weight:750;line-height:.94;letter-spacing:-.065em}.cin-hero h1 em,.cin-editorial h2 em,.cin-experience h2 em,.cin-journey h2 em{color:#ddbe7c}
+.maestro-site.cinematic-home .cin-hero-body>p{max-width:500px;color:#e2e9dd;font-size:18px;line-height:1.7}
+.cin-hero-links,.cin-journey-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-top:30px}
+.maestro-site .cin-gold-btn{display:inline-flex;align-items:center;gap:25px;padding:8px 8px 8px 20px;background:#ddbd78;color:#10281d;border-radius:10px;font-size:14px;font-weight:700;transition:transform .25s,background .25s}.cin-gold-btn span,.cin-round-link span{display:grid;place-items:center;width:38px;height:38px;border-radius:7px;background:#b9934f;color:#10281d}.cin-gold-btn:hover{transform:translateY(-3px);background:#ebce8c}.cin-quiet-link{display:inline-flex;align-items:center;gap:10px;color:#f5efde!important;font-size:14px}
+.cin-hero-bottom{position:absolute;inset-inline:5%;bottom:75px;display:flex;justify-content:space-between;color:#dbe5d6;font-size:10px;letter-spacing:.17em}
+.cin-search-section{position:relative;z-index:2;max-width:1368px;margin:-40px auto 0;padding:0 44px}.cin-search{display:grid;grid-template-columns:1.15fr repeat(4,minmax(0,1fr)) auto;align-items:center;gap:0;padding:12px;background:#0e3023;border:1px solid #c6a15b80;border-radius:14px;box-shadow:0 25px 65px #0006}.cin-search-title{display:grid;gap:5px;padding:8px 15px}.cin-search-title small{font-size:9px;color:#d4b772;letter-spacing:.14em}.cin-search-title strong{font-size:18px;color:#f8f7ef}.cin-search label{display:grid;gap:9px;min-width:0;padding:0 15px;border-inline-start:1px solid #ffffff23}.cin-search label>span{display:flex;align-items:center;gap:6px;color:#c7d6c4;font-size:9px;letter-spacing:.09em}.cin-search label svg{color:#d9b96e}.cin-search input,.cin-search select{width:100%;min-width:0;background:transparent;border:0;color:#fff;font-size:13px;color-scheme:dark}.cin-search select option{color:#17271c;background:#fff}.cin-search>button{display:flex;align-items:center;gap:9px;min-height:54px;padding:0 20px;color:#122a1d;background:#d8b66f;border:0;border-radius:9px;font-size:13px;font-weight:700}
+.cin-brand-strip{max-width:1280px;margin:55px auto 0;padding:0 44px 45px;border-bottom:1px solid #ffffff20}.cin-brand-strip>span{display:block;margin-bottom:25px;color:#d0b46f;font-size:10px;letter-spacing:.16em}.cin-brand-strip>div{display:flex;align-items:center;justify-content:space-between;gap:35px}.cin-brand-strip img{max-width:76px;width:12%;height:38px;object-fit:contain;filter:grayscale(1) brightness(0) invert(1);opacity:.7}
+.cin-editorial,.cin-fleet,.cin-experience,.cin-journey{max-width:1368px;margin:auto;padding:115px 44px}.cin-editorial{display:grid;grid-template-columns:1.1fr 1fr;gap:8%;align-items:center}.cin-editorial-image{height:540px;position:relative;overflow:hidden;border-radius:12px}.cin-editorial-image img{width:100%;height:100%;object-fit:cover;transition:transform .8s}.cin-editorial-image:hover img{transform:scale(1.05)}.cin-editorial-image>span{position:absolute;bottom:22px;inset-inline-start:22px;padding:8px 12px;background:#071b14ba;color:#ecd9a8;font-size:10px;letter-spacing:.15em}.cin-overline{color:#d1ad65;font-size:10px;letter-spacing:.2em;font-weight:700}
+.maestro-site.cinematic-home :is(.cin-editorial,.cin-experience,.cin-journey) h2{margin:20px 0!important;color:#fff;font-size:clamp(42px,5.4vw,75px);line-height:1.05;letter-spacing:-.04em}.cin-editorial-copy p,.cin-section-heading p,.cin-journey p{max-width:490px;color:#bacbbb;line-height:1.8;font-size:15px}.cin-round-link{display:inline-flex;align-items:center;gap:18px;margin-top:24px;color:#f1d89f!important;font-size:14px;font-weight:600}.cin-round-link span{border-radius:50%;background:#d6b46c}
+.cin-fleet{padding-top:55px}.cin-section-heading{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:36px}.maestro-site.cinematic-home .cin-section-heading h2{margin:15px 0 10px!important;color:#fff;font-size:clamp(36px,4vw,56px)}.cin-fleet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.cin-car{overflow:hidden;background:#0e2f22;border:1px solid #c6a15b35;border-radius:10px;transition:transform .25s,border-color .25s}.cin-car:hover{transform:translateY(-5px);border-color:#c6a15b}.cin-car-image{display:block;position:relative;width:100%;height:235px;padding:0;overflow:hidden;border:0;background:#163c2c}.cin-car-image img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.cin-car:hover img{transform:scale(1.05)}.cin-car-image>span{position:absolute;top:15px;inset-inline-start:15px;padding:6px 10px;background:#0b291fe8;border-radius:5px;color:#f3dfad;font-size:11px}.cin-car-image i{position:absolute;bottom:15px;inset-inline-end:15px;display:grid;place-items:center;width:38px;height:38px;background:#fff;border-radius:50%;color:#142b20}.cin-car-body{padding:20px}.cin-car-body small{display:flex;align-items:center;gap:5px;color:#b9ceba;font-size:11px}.maestro-site.cinematic-home .cin-car h3{margin:12px 0;color:#fff;font-size:19px}.cin-car-meta{display:flex;gap:15px;color:#c0d0bd;font-size:12px}.cin-car-bottom{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:20px;padding-top:16px;border-top:1px solid #ffffff20;color:#c0d0bd;font-size:12px}.cin-car-bottom b{color:#e5c682;font-size:16px}.cin-car-bottom button{display:flex;align-items:center;gap:6px;border:0;background:none;color:#e5c682;font-size:12px}
+.cin-experience{display:grid;grid-template-columns:1.1fr 1fr;gap:7%;border-top:1px solid #ffffff1a}.cin-benefits article{display:flex;align-items:start;gap:15px;padding:22px 0;border-bottom:1px solid #ffffff20}.cin-benefits article>svg{color:#d9b96e;flex:none}.cin-benefits article>svg:last-child{margin-inline-start:auto}.cin-benefits h3{color:#fff;font-size:16px}.cin-benefits p{margin-top:7px;color:#bdcebc;font-size:13px;line-height:1.7}
+.cin-journey{max-width:none;padding-inline:max(44px,calc((100vw - 1280px)/2));background:linear-gradient(90deg,#061d15ee,#071b1688),url('/assets/maestro/lamborghini.jpg') center/cover}.cin-journey>div{padding:25px 0}.cin-footer{background:#04170f;padding:75px max(44px,calc((100vw - 1280px)/2)) 25px}.cin-footer-inner{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:35px}.cin-footer-inner>div{display:flex;flex-direction:column;align-items:flex-start;gap:12px}.cin-footer-inner img{width:175px}.cin-footer-inner h3{font-size:15px;color:#fff;margin-bottom:8px}.cin-footer-inner p,.cin-footer-inner a{color:#bfd0be;font-size:14px}.cin-footer-bottom{display:flex;justify-content:space-between;margin-top:55px;padding-top:22px;border-top:1px solid #ffffff1a;color:#afc2b0;font-size:12px}
+@media(prefers-reduced-motion:no-preference){.cin-observed{opacity:0;transform:translateY(35px);transition:opacity .75s ease,transform .75s cubic-bezier(.2,.7,.2,1)}.cin-observed.cin-visible{opacity:1;transform:none}.cin-hero-body{animation:cin-hero-in .9s ease both}@keyframes cin-hero-in{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}}
+@media(prefers-reduced-motion:reduce){.cin-hero-media video{display:none}.cin-car,.cin-editorial-image img,.cin-gold-btn{transition:none}}
+@media(max-width:1100px){.cin-search{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.cin-search-title{grid-column:1/-1}.cin-search label{padding:10px 15px}.cin-search>button{grid-column:1/-1;justify-content:center}.cin-editorial{gap:30px}.cin-editorial-image{height:430px}}
+@media(max-width:850px){.cinematic-home .cin-header{top:12px;inset-inline:14px;height:auto;min-height:64px;padding:8px 12px}.cinematic-home .cin-header>a img{width:115px}.cinematic-home .cin-header .m-main-navigation.open{top:100%;background:#0a291e;border-radius:0 0 12px 12px}.cin-hero{height:720px;min-height:0}.cin-hero-body{padding:120px 25px 150px}.maestro-site.cinematic-home .cin-hero h1{font-size:clamp(50px,10vw,75px)}.maestro-site.cinematic-home .cin-hero-body>p{font-size:15px}.cin-hero-bottom{bottom:55px}.cin-search-section{padding:0 15px}.cin-brand-strip{padding-inline:25px}.cin-editorial,.cin-fleet,.cin-experience,.cin-journey{padding:75px 25px}.cin-editorial{grid-template-columns:1fr}.cin-editorial-image{height:350px}.cin-fleet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.cin-experience{grid-template-columns:1fr}.cin-footer{padding:60px 25px 25px}.cin-footer-inner{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.cinematic-home .cin-header-cta{display:none}.cin-header .m-account-button>span{display:none}.cin-hero{height:650px}.cin-hero-body{padding:110px 22px 130px}.cin-index{display:none}.cin-hero-bottom{font-size:8px}.cin-search{gap:4px;padding:10px}.cin-search-title strong{font-size:16px}.cin-search label{padding:9px}.cin-search label>span{font-size:8px}.cin-search input,.cin-search select{font-size:12px}.cin-brand-strip>div{gap:14px;flex-wrap:wrap;justify-content:flex-start}.cin-brand-strip img{width:calc(33% - 15px);max-width:65px}.cin-section-heading{align-items:flex-start;flex-direction:column}.cin-fleet-grid{grid-template-columns:1fr}.cin-car-image{height:240px}.cin-editorial-image{height:270px}.cin-footer-inner{gap:28px 15px}}
+.cin-search-error{margin:10px 4px 0;color:#ffd1ba;font-size:13px}
+.cin-more{max-width:1368px;margin:auto;padding:60px 44px 110px}.cin-more-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.cin-more-grid>a{display:flex;flex-direction:column;align-items:start;min-height:190px;padding:24px;border:1px solid #c6a15b3d;border-radius:10px;background:#0d2c20;transition:transform .25s,border-color .25s}.cin-more-grid>a:hover{transform:translateY(-4px);border-color:#c6a15b}.cin-more-grid small{color:#d4b46f;font-size:10px;letter-spacing:.12em}.cin-more-grid strong{margin-top:16px;color:#fff;font-size:19px;line-height:1.3}.cin-more-grid span{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:18px;color:#e2c682;font-size:12px}.cinematic-home:not(:has(.cin-hero)) .cin-header{position:relative;top:auto;inset-inline:auto;margin:15px}.cinematic-home:not(:has(.cin-hero)) .cin-search-section{margin:20px auto 0}@media(max-width:850px){.cin-more{padding:60px 25px 75px}.cin-more-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:540px){.cin-more-grid{grid-template-columns:1fr}.cin-more-grid>a{min-height:150px}}@media(prefers-reduced-motion:reduce){.cin-more-grid>a{transition:none}}
+/* Scroll-led vehicle spotlight. All specifications come from the fleet record. */
+.cin-spotlight{position:relative;background:#071710;color:#fff}
+.cin-spotlight-visual{position:sticky;top:0;height:100vh;min-height:560px;overflow:hidden}
+.cin-spotlight-media,.cin-spotlight-shade{position:absolute;inset:0}
+.cin-spotlight-media img{position:absolute;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.05);transition:opacity .8s ease,transform 1.5s ease}
+.cin-spotlight-media img.active{opacity:1;transform:scale(1)}
+.cin-spotlight-shade{background:linear-gradient(90deg,#04150ff0 0%,#04150f9c 48%,#04150f25 100%),linear-gradient(0deg,#04150fbc,transparent 55%)}
+[dir=rtl] .cin-spotlight-shade{background:linear-gradient(270deg,#04150ff0 0%,#04150f9c 48%,#04150f25 100%),linear-gradient(0deg,#04150fbc,transparent 55%)}
+.cin-spotlight-index{position:absolute;top:30px;inset-inline:5%;display:flex;justify-content:space-between;color:#e3cf9d;font-size:10px;letter-spacing:.16em}
+.cin-spotlight-chapters{position:relative;z-index:1;margin-top:-100vh;pointer-events:none}
+.cin-spotlight-chapters article{min-height:100vh;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;max-width:1368px;margin:auto;padding:100px 7%;pointer-events:none}
+.cin-spotlight-chapters article>*{pointer-events:auto}
+.maestro-site.cinematic-home .cin-spotlight-chapters h2{max-width:650px;margin:20px 0!important;color:#fff;font-size:clamp(45px,6vw,82px);line-height:1.05;letter-spacing:-.04em}
+.cin-spotlight-chapters p{display:flex;align-items:center;gap:8px;max-width:500px;color:#e2e9db;font-size:16px;line-height:1.7}
+.cin-spotlight-rate{display:flex;align-items:baseline;gap:10px;margin:25px 0;color:#e5ede1}.cin-spotlight-rate small{font-size:10px;letter-spacing:.12em}.cin-spotlight-rate strong{color:#e7c77f;font-size:30px}.cin-spotlight-rate span{font-size:13px}
+.cin-spotlight-chapters .cin-gold-btn{margin-top:20px}
+.cin-spotlight-specs{display:flex;flex-wrap:wrap;gap:14px;margin-top:20px}.cin-spotlight-specs>div{display:grid;gap:8px;min-width:125px;padding:16px 20px;border:1px solid #e0c28566;border-radius:9px;background:#09271dbb;backdrop-filter:blur(10px)}.cin-spotlight-specs svg{width:21px;color:#dfbd76}.cin-spotlight-specs strong{color:#fff;font-size:18px}.cin-spotlight-specs span{color:#c1d0bc;font-size:11px}
+@media(max-width:700px){.cin-spotlight-visual{min-height:0;height:100svh}.cin-spotlight-chapters{margin-top:-100svh}.cin-spotlight-chapters article{min-height:100svh;padding:90px 25px}.maestro-site.cinematic-home .cin-spotlight-chapters h2{font-size:clamp(38px,10vw,60px)}.cin-spotlight-specs{gap:8px}.cin-spotlight-specs>div{min-width:95px;padding:13px}.cin-spotlight-specs strong{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.cin-spotlight-media img{transition:none;transform:none}}
+/* Keep the sticky spotlight visible even when navigating directly to it. */
+.maestro-site.cinematic-home{overflow:clip}
+.maestro-site.cinematic-home .cin-spotlight.m-motion-pending{opacity:1;transform:none}
+
+/* Keep the complete desktop search panel in the opening viewport. */
+@media(min-width:1101px){
+ .cin-hero{height:calc(100svh - 105px);min-height:600px;max-height:820px}
+ .cin-hero-body{padding-top:120px;padding-bottom:125px}
+ .cin-hero-bottom{bottom:52px}
+}
+@media(min-width:1101px) and (max-height:780px){
+ .maestro-site.cinematic-home .cin-hero h1{font-size:clamp(55px,7vw,88px);margin:16px 0!important}
+ .cin-hero-body{padding-top:105px;padding-bottom:105px}
+ .cin-hero-links{margin-top:20px}
+}
+
+/* Cinematic footer: practical links above a prominent brand signature. */
+.maestro-site.cinematic-home .cin-footer{position:relative;overflow:hidden;padding:78px max(44px,calc((100vw - 1280px)/2)) 28px;background:radial-gradient(ellipse at 50% 80%,#163f2b 0%,#071d14 43%,#04160f 80%);border-top:1px solid #c6a15b40}
+.cinematic-home .cin-footer-inner{display:grid;grid-template-columns:1.05fr 1.15fr 1fr 1.05fr;gap:clamp(25px,4vw,65px)}
+.cinematic-home .cin-footer-inner>.cin-footer-column{display:flex;flex-direction:column;align-items:flex-start;gap:13px;min-width:0}
+.maestro-site.cinematic-home .cin-footer-column>h3,.maestro-site.cinematic-home .cin-footer .m-social h4,.maestro-site.cinematic-home .cin-footer .m-app-download h4{margin:0 0 12px;color:#dfc07a;font-family:inherit;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.cinematic-home .cin-footer-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 20px;width:100%}
+.maestro-site.cinematic-home .cin-footer-column a:not(.m-app-badge){color:#d6e0d1;font-size:14px;line-height:1.5;transition:color .2s}
+.maestro-site.cinematic-home .cin-footer-column a:hover{color:#edcf8d}
+.cinematic-home .cin-footer-visit>div{display:grid;gap:4px}.cinematic-home .cin-footer-visit strong{color:#f4f5ed;font-size:14px}.maestro-site.cinematic-home .cin-footer-visit p,.maestro-site.cinematic-home .cin-footer-download p{max-width:260px;color:#acbfae;font-size:13px;line-height:1.65}
+.maestro-site.cinematic-home .cin-footer-more{display:inline-flex;align-items:center;gap:6px;color:#e0c17c!important}
+.maestro-site.cinematic-home .cin-footer .m-social{margin-top:15px}.maestro-site.cinematic-home .cin-footer .m-social-links{display:flex;flex-wrap:wrap;gap:9px}.maestro-site.cinematic-home .cin-footer .m-social-links a{display:grid;place-items:center;width:42px;height:42px;border:1px solid #c6a15b66;border-radius:50%;color:#e6c883}
+.maestro-site.cinematic-home .cin-footer .m-social-links a:hover{background:#d5b46d;color:#102b1f}
+.maestro-site.cinematic-home .cin-footer .m-app-download{margin:0}.maestro-site.cinematic-home .cin-footer .m-app-links{display:grid;gap:9px}.maestro-site.cinematic-home .cin-footer .m-app-badge{min-width:155px;border-color:#c6a15b55;background:#0a2419}
+.cinematic-home .cin-footer-brand{display:flex;align-items:center;flex-direction:column;gap:8px;margin:88px auto 48px;text-align:center}.cinematic-home .cin-footer-brand img{display:block;width:clamp(250px,42vw,530px);max-width:100%;height:auto}.cinematic-home .cin-footer-brand p{color:#c1a96f;font-size:10px;letter-spacing:.28em}
+.cinematic-home .cin-footer-bottom{display:flex;align-items:center;gap:18px;justify-content:space-between;margin:0;padding-top:22px;border-top:1px solid #ffffff20;color:#a9beaa;font-size:12px}.cinematic-home .cin-footer-bottom>div{display:flex;gap:22px;flex-wrap:wrap}.cinematic-home .cin-footer-bottom a{color:#bfd0be}.cinematic-home .cin-footer-bottom a:hover{color:#edcf8d}
+@media(max-width:900px){.cinematic-home .cin-footer-inner{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 28px}.cinematic-home .cin-footer-brand{margin:65px auto 38px}}
+@media(max-width:540px){.maestro-site.cinematic-home .cin-footer{padding:55px 23px 24px}.cinematic-home .cin-footer-inner{gap:35px 18px}.cinematic-home .cin-footer-links{grid-template-columns:1fr}.cinematic-home .cin-footer-brand{margin:55px auto 30px}.cinematic-home .cin-footer-brand img{width:min(320px,88vw)}.cinematic-home .cin-footer-bottom{align-items:flex-start;flex-direction:column}.cinematic-home .cin-footer-bottom>div{gap:18px}.maestro-site.cinematic-home .cin-footer-column a:not(.m-app-badge){overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){.cinematic-home .cin-footer-column a{transition:none}}
+.maestro-site.cinematic-home .cin-footer .m-social-unavailable{display:grid;place-items:center;width:42px;height:42px;border:1px solid #c6a15b50;border-radius:50%;color:#baa774;opacity:.6;cursor:default}
+/* More prominent social controls, with a clear focus ring for keyboard users. */
+.maestro-site.cinematic-home .cin-footer .m-social-links a{background:#d6b46c;color:#102b1f;border-color:#e5c882;box-shadow:0 4px 14px #0003;transition:transform .2s ease,background .2s ease}
+.maestro-site.cinematic-home .cin-footer .m-social-links a:hover{background:#f0d797;color:#102b1f;transform:translateY(-3px)}
+.maestro-site.cinematic-home .cin-footer .m-social-links a:focus-visible{outline:3px solid #fff2c8;outline-offset:3px}
+.maestro-site.cinematic-home .cin-footer .m-social-unavailable{background:#214336;color:#e2c47f;border-color:#c6a15b88;opacity:1}
+@media(prefers-reduced-motion:reduce){.maestro-site.cinematic-home .cin-footer .m-social-links a{transition:none}}
+
+/* Keep the floating navigation available throughout the cinematic homepage. */
+.maestro-site.cinematic-home .cin-header{position:fixed;z-index:100;top:20px}
+.maestro-site.cinematic-home :is(#fleet,#cin-collections){scroll-margin-top:110px}
+@media(max-width:850px){.maestro-site.cinematic-home .cin-header{top:12px}.maestro-site.cinematic-home :is(#fleet,#cin-collections){scroll-margin-top:90px}}
+@media(prefers-reduced-motion:reduce){.maestro-site.cinematic-home :is(#fleet,#cin-collections){scroll-behavior:auto}}
+/* Hide the floating header on downward scroll; reveal it on upward scroll. */
+.maestro-site.cinematic-home .cin-header{transition:transform .32s ease,opacity .25s ease}
+.maestro-site.cinematic-home .cin-header.cin-header-hidden{transform:translateY(calc(-100% - 30px));opacity:0;pointer-events:none}
+.maestro-site.cinematic-home .cin-header:focus-within{transform:none;opacity:1;pointer-events:auto}
+@media(prefers-reduced-motion:reduce){.maestro-site.cinematic-home .cin-header{transition:none}}
+
+/* Cinematic sections use one reveal animation. */
+@media(prefers-reduced-motion:no-preference){
+ .cinematic-home .cin-observed{transform:translateY(24px);transition:opacity .8s ease,transform .8s cubic-bezier(.22,1,.36,1)}
+ .cinematic-home .cin-observed.cin-visible{transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){html:has(.cinematic-home){scroll-behavior:auto}}
+/* Keep the last vehicle image under the incoming one during cross-fades. */
+.cin-spotlight-media img{z-index:0}
+.cin-spotlight-media img.previous{z-index:1;opacity:1;transform:scale(1)}
+.cin-spotlight-media img.active{z-index:2}

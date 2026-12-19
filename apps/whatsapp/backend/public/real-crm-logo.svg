@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 64" role="img" aria-label="Real CRM">
+  <rect width="240" height="64" rx="12" fill="#0F172A"/>
+  <rect x="8" y="8" width="48" height="48" rx="10" fill="#22C55E"/>
+  <path d="M22 24h13a8 8 0 0 1 0 16H22z" fill="#0F172A"/>
+  <path d="M28 24h7a8 8 0 0 1 0 16h-7z" fill="#22C55E"/>
+  <text x="68" y="30" font-size="18" font-family="Arial, Helvetica, sans-serif" font-weight="700" fill="#F8FAFC">Real CRM</text>
+  <text x="68" y="48" font-size="11" font-family="Arial, Helvetica, sans-serif" fill="#94A3B8">Created by users</text>
+</svg>

@@ -1,0 +1,3 @@
+import * as Application from 'expo-application';import {Platform} from 'react-native';import {api} from './api';
+export type UpdatePolicy={maintenance_mode:boolean;update:{required:boolean;available:boolean;minimum_version:string;latest_version:string;store_url:string;message:string};features:Record<string,boolean>};
+export async function loadUpdatePolicy(){const platform=Platform.OS==='ios'?'ios':'android';const version=Application.nativeApplicationVersion||'1.0.0';const build=Application.nativeBuildVersion||'1';return api<UpdatePolicy>(`/mobile/configuration?platform=${platform}&version=${encodeURIComponent(version)}&build=${encodeURIComponent(build)}`)}

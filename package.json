@@ -1,0 +1,19 @@
+{
+  "name": "logisti",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @logisti/web",
+    "build": "npm run build -w @logisti/web",
+    "typecheck": "npm run typecheck -w @logisti/web",
+    "mobile": "npm --prefix apps/mobile run start",
+    "mobile:typecheck": "npm --prefix apps/mobile run typecheck",
+    "test": "node scripts/check-fixtures.mjs"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.10"
+  }
+}

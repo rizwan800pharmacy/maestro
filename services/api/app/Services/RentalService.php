@@ -1,0 +1,81 @@
+<?php
+namespace App\Services;
+use App\Models\RentalVehicle;
+use App\Models\RentalCustomer;
+use App\Models\CarRental;
+use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+class RentalService {
+ const BLOCKING = ['requested','confirmed','active'];
+ public function quoteFingerprint(RentalVehicle $vehicle,array $data,array $quote):string {
+  $payload=['vehicle'=>$vehicle->public_id,'pickup'=>$data['pickup_date'],'return'=>$data['return_date'],'period'=>$data['rate_period']??'daily','pickup_location'=>$data['pickup_location']??($vehicle->branch.' branch'),'return_branch_id'=>$data['return_branch_id']??null,'coupon_code'=>$data['coupon_code']??null,'quote'=>$quote];
+  return hash_hmac('sha256',json_encode($payload,JSON_THROW_ON_ERROR|JSON_PRESERVE_ZERO_FRACTION),(string)config('app.key'));
+ }
+ public function quote(RentalVehicle $vehicle, array $data, ?\App\Models\RentalCoupon $lockedCoupon=null): array {
+  $start=CarbonImmutable::parse($data['pickup_date'])->startOfDay();$end=CarbonImmutable::parse($data['return_date'])->startOfDay();
+  $days = (int) $start->diffInDays($end);
+  $period = $data['rate_period'] ?? 'daily';
+  $units = $period === 'monthly' ? (int) ceil($days/30) : ($period === 'weekly' ? (int) ceil($days/7) : $days);
+  $rate = (float) $vehicle->{$period.'_rate'};$segments=[];$subtotalCents=0;
+  if($period==='daily'){
+   $seasons=\App\Models\RentalSeasonRate::where('rental_vehicle_id',$vehicle->id)->where('active',true)->where('start_date','<',$end->toDateString())->where('end_date','>',$start->toDateString())->orderBy('start_date')->get();
+   $cursor=$start;
+   $append=function($from,$to,$dailyRate,$name)use(&$segments,&$subtotalCents){$count=(int)$from->diffInDays($to);if(!$count)return;$cents=(int)round(((float)$dailyRate)*100);$subtotalCents+=$cents*$count;$segments[]=['start'=>$from->toDateString(),'end'=>$to->toDateString(),'days'=>$count,'daily_rate'=>$cents/100,'subtotal'=>$cents*$count/100,'label'=>$name];};
+   foreach($seasons as $season){$seasonStart=CarbonImmutable::parse($season->start_date)->startOfDay();$seasonEnd=CarbonImmutable::parse($season->end_date)->startOfDay();$from=$seasonStart->greaterThan($start)?$seasonStart:$start;$to=$seasonEnd->lessThan($end)?$seasonEnd:$end;if($from->greaterThan($cursor))$append($cursor,$from,$vehicle->daily_rate,'base');$append($from,$to,$season->daily_rate,$season->name);$cursor=$to;}
+   if($cursor->lessThan($end))$append($cursor,$end,$vehicle->daily_rate,'base');
+  }else{$subtotalCents=(int)round($rate*100)*$units;}
+  $tier=$period==='daily'?\App\Models\RentalDurationDiscount::where('rental_vehicle_id',$vehicle->id)->where('active',true)->where('minimum_days','<=',$days)->orderByDesc('minimum_days')->first():null;
+  $promotion=null;
+  if($period==='daily'){
+   $candidates=\App\Models\RentalPromotion::where('active',true)->where('start_date','<=',$start->toDateString())->where('end_date','>=',$end->toDateString())->where('minimum_days','<=',$days)->get()->filter(fn($p)=>match($p->scope){'all'=>true,'category'=>$p->scope_value===$vehicle->category,'brand'=>mb_strtolower($p->scope_value)===mb_strtolower($vehicle->brand),'model'=>mb_strtolower($p->scope_value)===mb_strtolower($vehicle->name),'vehicle'=>$p->scope_value===$vehicle->public_id,default=>false});
+   $promotion=$candidates->sort(function($a,$b){$rank=['vehicle'=>5,'model'=>4,'brand'=>3,'category'=>2,'all'=>1];return ($rank[$b->scope]<=>$rank[$a->scope])?:($b->priority<=>$a->priority)?:((float)$b->percentage<=>(float)$a->percentage)?:($a->id<=>$b->id);})->first();
+  }
+  $coupon=null;
+  if(!empty($data['coupon_code'])){
+   if($period!=='daily')throw ValidationException::withMessages(['coupon_code'=>'This coupon applies to daily rates only.']);
+   $coupon=$lockedCoupon??\App\Models\RentalCoupon::where('code',$data['coupon_code'])->first();
+   if(!$coupon||$coupon->code!==$data['coupon_code']||$coupon->effective_status!=='available')throw ValidationException::withMessages(['coupon_code'=>'This coupon is invalid, expired or fully used.']);
+   $promotion=null;
+  }
+  $percent=$coupon?($coupon->discount_type==='fixed'?0:(float)$coupon->percentage):($promotion?(float)$promotion->percentage:($tier?(float)$tier->percentage:0));$basisPoints=(int)round($percent*100);$discountCents=$coupon&&$coupon->discount_type==='fixed'?min($subtotalCents,(int)round((float)$coupon->fixed_amount*100)):intdiv($subtotalCents*$basisPoints+5000,10000);
+  $feeCents=0;$feeDetails=null;$pickupConfirmation=!empty($data['pickup_location'])&&$data['pickup_location']!==$vehicle->branch.' branch';
+  if(!empty($data['return_branch_id'])){
+   $origin=\App\Models\RentalLocation::where('name',$vehicle->branch)->first();$destination=\App\Models\RentalLocation::where('public_id',$data['return_branch_id'])->where('active',true)->first();
+   if(!$destination)throw ValidationException::withMessages(['return_branch_id'=>'The return branch is unavailable.']);
+   if(!$origin||$origin->id!==$destination->id){$rule=$origin&&!$pickupConfirmation?\App\Models\RentalLocationFee::where('origin_id',$origin->id)->where('destination_id',$destination->id)->where('active',true)->first():null;$waived=$rule&&$rule->waive_minimum_days!==null&&$days>=$rule->waive_minimum_days;$feeCents=$rule&&!$waived?(int)round((float)$rule->amount*100):0;$feeDetails=['destination'=>$destination->name,'status'=>$rule?($waived?'waived':'configured'):'confirmation_required','original_amount'=>$rule?(float)$rule->amount:null,'amount'=>$feeCents/100,'waive_minimum_days'=>$rule?->waive_minimum_days];}
+  }
+  $taxCents=intdiv(($subtotalCents-$discountCents+$feeCents)*5+50,100);$subtotal=$subtotalCents/100;$tax=$taxCents/100;
+  return ['version'=>4,'days'=>$days,'units'=>$units,'rate_period'=>$period,'rate'=>$rate,'subtotal'=>$subtotal,'discount_amount'=>$discountCents/100,'discount_percentage'=>$percent,'discount_minimum_days'=>$coupon?null:($promotion?$promotion->minimum_days:$tier?->minimum_days),'promotion'=>$promotion?['id'=>$promotion->public_id,'name'=>$promotion->name,'scope'=>$promotion->scope]:null,'coupon'=>$coupon?['code'=>$coupon->code,'name'=>$coupon->name,'discount_type'=>$coupon->discount_type]:null,'location_fee'=>$feeDetails,'pickup_fee_status'=>$pickupConfirmation?'confirmation_required':null,'tax_amount'=>$tax,'total_amount'=>($subtotalCents-$discountCents+$feeCents+$taxCents)/100,'deposit'=>(float)$vehicle->deposit,'currency'=>'AED','segments'=>$segments];
+ }
+ public function reserve(array $data): CarRental {
+  return DB::transaction(function() use($data) {
+   $v=RentalVehicle::where('public_id',$data['vehicle_id'])->lockForUpdate()->firstOrFail();
+   $returnBranch = null;
+   if (!empty($data['return_branch_id'])) {
+    $returnBranch=\App\Models\RentalLocation::where('public_id',$data['return_branch_id'])->where('active',true)->lockForUpdate()->first();
+    if (!$returnBranch) throw ValidationException::withMessages(['return_branch_id'=>'This return branch is no longer available.']);
+   }
+   app(RentalHoldService::class)->expireForLockedVehicle($v->id);
+   if ($v->status !== 'available' || $v->replacementProposals()->blockingBetween($data['pickup_date'],$data['return_date'])->exists() || $v->maintenanceBlocks()->whereDate('start_date','<',$data['return_date'])->whereDate('end_date','>',$data['pickup_date'])->exists() || $v->rentals()->whereIn('status',self::BLOCKING)->where('pickup_date','<',$data['return_date'])->where('return_date','>',$data['pickup_date'])->exists()) {
+    throw ValidationException::withMessages(['vehicle_id'=>'This vehicle is unavailable for those dates. Please choose another vehicle or date range.']);
+   }
+   $coupon=!empty($data['coupon_code'])?\App\Models\RentalCoupon::where('code',$data['coupon_code'])->lockForUpdate()->first():null;
+   $q=$this->quote($v,$data,$coupon);
+   if(!empty($data['quote_fingerprint'])&&!hash_equals($this->quoteFingerprint($v,$data,$q),$data['quote_fingerprint']))throw ValidationException::withMessages(['quote_fingerprint'=>'Your estimate has changed. Please review the updated price before submitting.']);
+   if($coupon)$coupon->increment('used_count');
+   // A public request cannot overwrite an existing customer profile.
+   $phone=preg_replace('/[^0-9]/','',$data['phone']);
+   $c=RentalCustomer::firstOrCreate(['phone'=>$phone],['name'=>$data['name'],'email'=>$data['email'] ?? null,'type'=>$data['customer_type'] ?? 'resident']);
+   $rental = CarRental::create(['reference'=>'MRC-'.now()->format('ymd').'-'.Str::upper(Str::random(6)),'rental_vehicle_id'=>$v->id,'rental_customer_id'=>$c->id,'pickup_date'=>$data['pickup_date'],'return_date'=>$data['return_date'],'pickup_location'=>$data['pickup_location'],'return_location'=>$returnBranch ? $returnBranch->name.' branch' : ($data['return_location'] ?? $data['pickup_location']),'return_branch_id'=>$returnBranch?->id,'status'=>'requested','hold_expires_at'=>now()->addMinutes(app(RentalHoldService::class)->durationMinutes()),'source'=>$data['source'] ?? 'website','rate_period'=>$q['rate_period'],'rate'=>$q['rate'],'subtotal'=>$q['subtotal'],'tax_amount'=>$q['tax_amount'],'total_amount'=>$q['total_amount'],'deposit'=>$q['deposit'],'price_snapshot'=>$q,'notes'=>$data['notes'] ?? null,'attribution'=>$data['attribution'] ?? null])->load('vehicle','customer');
+   if (($data['source'] ?? 'website') === 'website') {
+    $form=\App\Models\MarketingForm::where('slug','rental-enquiry')->first();
+    if ($form && $version=$form->versions()->where('version',$form->current_version)->first()) {
+     \App\Models\CrmLead::create(['integration_key'=>'rental:'.$rental->public_id,'marketing_form_id'=>$form->id,'marketing_form_version_id'=>$version->id,'status'=>'new','name'=>$data['name'],'phone'=>$phone,'email'=>$data['email'] ?? null,'message'=>'Rental request '.$rental->reference.' for '.$v->name.' ('.$data['pickup_date'].' to '.$data['return_date'].')','data'=>['vehicle_id'=>$v->public_id,'vehicle_name'=>$v->name,'rental_reference'=>$rental->reference],'attribution'=>array_merge(['source_channel'=>'website'],$data['attribution'] ?? []),'consent_text'=>'I agree to be contacted about this rental request.','consented_at'=>now(),'ip_hash'=>hash_hmac('sha256','rental-demo',config('app.key'))]);
+    }
+   }
+   return $rental;
+  });
+ }
+}

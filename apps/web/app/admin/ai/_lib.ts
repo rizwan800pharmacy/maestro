@@ -1,0 +1,4 @@
+export type Row = Record<string, any>;
+function auth() { if (typeof window === 'undefined') return null; const raw = sessionStorage.getItem('logisti-cms-session'); return raw ? JSON.parse(raw) : null; }
+export async function request(path: string, init: RequestInit = {}) { const s=auth(); const headers=new Headers(init.headers); headers.set('Accept','application/json'); headers.set('Content-Type','application/json'); if(s?.token) headers.set('Authorization',`Bearer ${s.token}`); if(s?.organization?.id) headers.set('X-Organization-ID',s.organization.id); const response=await fetch(`/backend/api/v1${path}`,{...init,headers}); const payload=await response.json(); if(!response.ok) throw new Error(payload.message||'Request failed'); return payload.data; }
+export const guardrail='Never invent availability, rates, approvals or bookings. Escalate commercial decisions to a human.';

@@ -1,0 +1,9 @@
+@media (prefers-reduced-motion: no-preference) {
+  .maestro-site .m-motion-pending { opacity:0; transform:translateY(22px); }
+  .maestro-site .m-motion-visible { animation:maestro-section-enter .6s cubic-bezier(.2,.7,.2,1); }
+  .maestro-site .m-motion-pending:focus-within { opacity:1; transform:none; }
+  .maestro-site :is(.m-service-card,.m-info-card,.m-catalog-card,.m-blog-card,.m-location-card) { transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease; }
+  @media (hover:hover) { .maestro-site :is(.m-service-card,.m-info-card,.m-catalog-card,.m-blog-card,.m-location-card):hover { transform:translateY(-4px); box-shadow:0 14px 30px #0002; border-color:#c6a15b88; } }
+  @keyframes maestro-section-enter { from { opacity:0; transform:translateY(22px) } to { opacity:1; transform:translateY(0) } }
+}
+@media (prefers-reduced-motion: reduce) { .maestro-site .m-motion-pending { opacity:1; transform:none; } }

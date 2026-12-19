@@ -1,0 +1,25 @@
+.env
+**/node_modules/
+**/vendor/
+**/.next/
+**/dist/
+**/storage/
+**/bootstrap/cache/
+
+# Local environments and generated artifacts
+.env*
+!.env.example
+**/.DS_Store
+**/.gradle/
+**/build/
+**/Pods/
+**/.expo/
+output/
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+*.sqlite*
+*.log

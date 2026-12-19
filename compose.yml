@@ -1,0 +1,142 @@
+name: maestro-demo
+services:
+  api:
+    build:
+      context: ./services/api
+      target: development
+    command: sh -c "php artisan migrate --force && php artisan db:seed --class=MaestroDemoSeeder --force && php artisan db:seed --class=MaestroMarketingSeeder --force && php -S 0.0.0.0:8000 -t public"
+    environment: &api-env
+      APP_NAME: Maestro Rent a Car
+      APP_KEY: ${APP_KEY}
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_URL: http://localhost:8200
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_DATABASE: maestro
+      DB_USERNAME: maestro
+      DB_PASSWORD: maestro_demo_db
+      CACHE_STORE: array
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: database
+      MAIL_MAILER: log
+      FILESYSTEM_DISK: public
+      SUPPORT_INTEGRATION_TOKEN: ${SUPPORT_INTEGRATION_TOKEN}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD}
+      RENTAL_PUBLIC_URL: http://localhost:3200
+      MAESTRO_HOLD_MINUTES: ${MAESTRO_HOLD_MINUTES:-60}
+    ports: ["127.0.0.1:8200:8000"]
+    volumes: ["rental_media:/var/www/api/storage/app/public", "rental_inspections:/var/www/api/storage/app/inspection-private"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/api/v1/health"]
+      interval: 10s
+      timeout: 3s
+      start_period: 60s
+      retries: 15
+  rental-hold-worker:
+    restart: unless-stopped
+    build:
+      context: ./services/api
+      target: development
+    command: sh -c 'while true; do php artisan maestro:expire-rental-holds; sleep 30; done'
+    environment:
+      <<: *api-env
+    depends_on:
+      api: {condition: service_healthy}
+  web:
+    build: {context: ., target: development}
+    environment:
+      CMS_API_URL: http://api:8000
+      NEXT_PUBLIC_SITE_URL: http://localhost:3200
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports: ["127.0.0.1:3200:3000"]
+    depends_on:
+      api: {condition: service_healthy}
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: maestro
+      POSTGRES_USER: maestro
+      POSTGRES_PASSWORD: maestro_demo_db
+    volumes: ["rental_database:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U maestro -d maestro"]
+      interval: 5s
+      retries: 15
+  support-panel:
+    build: ./apps/whatsapp/support-panel
+    environment:
+      VITE_PROXY_TARGET: http://whatsapp-backend:8010
+      VITE_RENTAL_DEMO: "true"
+      VITE_APP_NAME: Maestro Rent a Car
+      VITE_APP_TITLE: Maestro Customer Care
+      VITE_APP_LOGO_URL: /maestro-logo.png
+    ports: ["127.0.0.1:3210:3010"]
+    depends_on: [whatsapp-backend]
+  whatsapp-backend:
+    build: ./apps/whatsapp/backend
+    command: sh -c "php artisan migrate --force && php artisan db:seed --class=MaestroSupportSeeder --force && php artisan serve --host=0.0.0.0 --port=8010"
+    environment:
+      RENTAL_DEMO_MODE: "true"
+      MAESTRO_DOCUMENT_COLLECTION: "true"
+      APP_NAME: Maestro Customer Care
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_KEY: ${SUPPORT_APP_KEY}
+      APP_URL: http://localhost:8210
+      DB_CONNECTION: mysql
+      DB_HOST: support-mysql
+      DB_PORT: 3306
+      DB_DATABASE: maestro_support
+      DB_USERNAME: maestro
+      DB_PASSWORD: maestro_support_db
+      DB_CRM_HOST: support-mysql
+      DB_CRM_PORT: 3306
+      DB_CRM_DATABASE: maestro_support
+      DB_CRM_USERNAME: maestro
+      DB_CRM_PASSWORD: maestro_support_db
+      SESSION_DRIVER: file
+      SESSION_COOKIE: maestro_support_session
+      SANCTUM_STATEFUL_DOMAINS: localhost:3210,127.0.0.1:3210
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: log
+      LOGISTI_IDENTITY_URL: http://api:8000
+      LOGISTI_INTEGRATION_TOKEN: ${SUPPORT_INTEGRATION_TOKEN}
+      SUPPORT_INTEGRATION_TOKEN: ${SUPPORT_INTEGRATION_TOKEN}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD}
+      RENTAL_PUBLIC_URL: http://localhost:3200
+    ports: ["127.0.0.1:8210:8010"]
+    volumes: ["support_media:/var/www/html/storage/app/public", "support_private:/var/www/html/storage/app/private"]
+    depends_on:
+      support-mysql: {condition: service_healthy}
+      api: {condition: service_healthy}
+  support-mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: maestro_support
+      MYSQL_USER: maestro
+      MYSQL_PASSWORD: maestro_support_db
+      MYSQL_ROOT_PASSWORD: maestro_support_root
+    volumes: ["support_database:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -umaestro -pmaestro_support_db"]
+      interval: 5s
+      start_period: 30s
+      retries: 30
+volumes:
+  rental_database:
+  rental_media:
+  rental_inspections:
+  support_database:
+  support_media:
+  support_private:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.253.240.0/24

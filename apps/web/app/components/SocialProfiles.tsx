@@ -1,0 +1,7 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { Facebook, Instagram, Linkedin, Music2 } from 'lucide-react';
+import {useWebsiteLanguage} from './WebsiteLanguage';
+type Profiles=Record<'facebook'|'instagram'|'linkedin'|'tiktok',string|null>;
+const icons={facebook:Facebook,instagram:Instagram,linkedin:Linkedin,tiktok:Music2};
+export default function SocialProfiles({showUnconfigured=false}:{showUnconfigured?:boolean}){const {language,t}=useWebsiteLanguage();const [profiles,setProfiles]=useState<Profiles|null>(null);useEffect(()=>{const controller=new AbortController();fetch('/backend/api/v1/public/social-profiles',{signal:controller.signal}).then(r=>r.ok?r.json():null).then(p=>{if(p?.data)setProfiles(p.data)}).catch(()=>{});return()=>controller.abort()},[]);if(!profiles||(!showUnconfigured&&!Object.values(profiles).some(Boolean)))return null;return <div className="m-social"><h4>{t('Follow Maestro')}</h4><div className="m-social-links">{(Object.keys(icons) as (keyof Profiles)[]).map(key=>{const url=profiles[key];const Icon=icons[key];if(!url)return showUnconfigured?<a key={key} href="#" aria-label={language==='ar'?`${key} رابط مؤقت`:`${key} placeholder link`} title={language==='ar'?'رابط مؤقت':'Placeholder link'}><Icon size={18}/></a>:null;return <a key={key} href={url} target="_blank" rel="noopener noreferrer" aria-label={`Maestro on ${key}`}><Icon size={18}/></a>})}</div></div>}

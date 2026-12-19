@@ -1,0 +1,11 @@
+.support-workspace { background: #eef3f7; }
+.support-rail { background: #17344e; border-right: 1px solid #23445e; }
+.support-rail a:not(.support-rail-active),
+.support-rail button { color: #c8d9e7; transition: background-color 160ms, color 160ms; }
+.support-rail a:not(.support-rail-active):hover,
+.support-rail button:hover { background: #2b4d68; color: #fff; }
+.support-rail .support-rail-active { background: #fff; color: #285d88; box-shadow: 0 3px 12px #071f3340; }
+.support-rail a:focus-visible, .support-rail button:focus-visible { outline: 2px solid #a9d7f6; outline-offset: 2px; }
+@media (min-width: 768px) {
+  .support-pane { box-shadow: 0 8px 24px rgba(23, 52, 78, .06); }
+}

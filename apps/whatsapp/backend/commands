@@ -1,0 +1,12 @@
+php8.2 artisan optimize:clear
+sudo systemctl reload horizon-800whatsapp
+
+
+
+sudo /home/ubuntu/bin/oci \
+--config-file /home/ubuntu/.oci/config \
+--profile DEFAULT \
+os object put \
+--bucket-name data-1205 \
+--file /data/dispatch_PDF_folder_24th_Nov-zip-27th-feb-23-to-2nd-june-2023.zip \
+--name data-folder/dispatch_PDF_folder_24th_Nov-zip-27th-feb-23-to-2nd-june-2023.zip	

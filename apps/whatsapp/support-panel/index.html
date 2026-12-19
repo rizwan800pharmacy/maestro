@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    
+    <!-- Mobile browser theme color - changes with dark mode -->
+    <meta name="theme-color" id="theme-color" content="#f0f9ff" />
+    <meta name="apple-mobile-web-app-status-bar-style" id="apple-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="format-detection" content="telephone=no" />
+    
+    <title>%VITE_APP_TITLE%</title>
+    <meta name="description" content="Maestro Rent a Car customer care and rental operations workspace." />
+    <meta name="author" content="%VITE_APP_NAME%" />
+
+    <meta property="og:title" content="%VITE_APP_TITLE%" />
+    <meta property="og:description" content="Maestro Rent a Car customer care and rental operations workspace." />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="%BASE_URL%maestro-logo.png" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="%VITE_APP_NAME%" />
+    <meta name="twitter:image" content="%BASE_URL%maestro-logo.png" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="%BASE_URL%maestro-favicon.png?v=2" />
+    <link rel="alternate icon" type="image/x-icon" href="%BASE_URL%favicon.ico?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%BASE_URL%apple-touch-icon.png?v=2" />
+    <link rel="manifest" href="%BASE_URL%site.webmanifest?v=2" />
+
+    <!-- Resource hints for performance optimization -->
+    <link rel="preload" href="/api/conversations?status=all&page=1" as="fetch" crossorigin="use-credentials">
+  </head>
+
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

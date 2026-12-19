@@ -1,0 +1,3 @@
+const key='maestro-saved-vehicles';
+export function savedVehicleIds():string[]{try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value.filter((x):x is string=>typeof x==='string'&&/^[0-9A-HJKMNP-TV-Z]{26}$/.test(x)).slice(0,100):[]}catch{return []}}
+export function toggleSavedVehicle(id:string):string[]{if(!/^[0-9A-HJKMNP-TV-Z]{26}$/.test(id))return savedVehicleIds();const current=savedVehicleIds();const next=current.includes(id)?current.filter(x=>x!==id):[id,...current].slice(0,100);try{localStorage.setItem(key,JSON.stringify(next));window.dispatchEvent(new Event('maestro-saved-vehicles'))}catch{/* Browsing still works if storage is unavailable. */}return savedVehicleIds()}

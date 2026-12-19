@@ -1,0 +1,22 @@
+{
+  "name": "Maestro Rent a Car Support",
+  "short_name": "Maestro",
+  "description": "Maestro Rent a Car customer support workspace.",
+  "icons": [
+    {
+      "src": "android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#1b231e",
+  "background_color": "#1b231e",
+  "display": "standalone",
+  "start_url": ".",
+  "scope": "."
+}

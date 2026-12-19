@@ -1,0 +1,14 @@
+.cms-admin .region-section{display:grid;gap:20px}
+.cms-admin .region-section h2{margin-bottom:4px}
+.cms-admin .region-fieldset{border:0;padding:0;margin:0;min-width:0}
+.cms-admin .region-fieldset legend{font-size:14px;font-weight:700;color:#1b2a40;margin-bottom:5px}
+.cms-admin .region-help{margin:0 0 12px;color:#66758a;font-size:13px;line-height:1.5}
+.cms-admin .region-choice-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.cms-admin .region-choice{display:flex!important;align-items:center!important;gap:10px!important;min-height:46px;padding:10px 13px!important;border:1px solid #dce3ed;border-radius:9px;background:#fff;color:#223149;cursor:pointer;font-size:13px;line-height:1.35}
+.cms-admin .region-choice.is-selected{border-color:#c19c54;background:#fcf8ee}
+.cms-admin .region-choice input[type=checkbox],.cms-admin .region-choice input[type=radio]{appearance:auto!important;display:inline-block!important;width:16px!important;height:16px!important;min-width:16px!important;max-width:16px!important;min-height:16px!important;margin:0!important;padding:0!important;flex:0 0 16px!important;accent-color:#a78036}
+.cms-admin .region-chip-row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.cms-admin .region-language-chip{border:1px solid #dce3ed;background:#fff;border-radius:8px;padding:8px 12px;font-size:13px;color:#526178}
+.cms-admin .region-language-chip.is-active{border-color:#b99148;background:#fbf6e9;color:#76541c;font-weight:700}
+.cms-admin .region-summary{padding:13px 16px;border-radius:9px;background:#f5f7fa;color:#55657b;font-size:13px;margin:14px 0}
+.cms-admin .region-social-accounts{display:grid;gap:8px;margin:12px 0 18px}

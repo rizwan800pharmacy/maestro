@@ -1,0 +1,31 @@
+{
+  "expo": {
+    "name": "Maestro Rent a Car",
+    "slug": "maestro-backoffice",
+    "scheme": "maestrooffice",
+    "version": "1.0.0",
+    "icon": "./assets/icon.png",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.omniservex.maestrooffice",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#17211b"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.omniservex.maestrooffice"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "apiUrl": "https://maestroren.omniservex.com/backend/api/v1",
+      "whatsappNumber": "15551740914"
+    }
+  }
+}

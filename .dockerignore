@@ -1,0 +1,17 @@
+node_modules
+**/node_modules
+**/vendor
+**/.next
+**/out
+**/dist
+**/.env
+.env
+**/storage
+**/*.sqlite
+
+.env*
+
+**/android/.gradle
+**/android/app/build
+**/ios/Pods
+**/ios/build

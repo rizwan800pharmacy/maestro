@@ -1,0 +1,454 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Mobile app-like behavior */
+* {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+html {
+  overscroll-behavior: none;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+
+body {
+  overscroll-behavior-y: auto;
+  position: relative;
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  /* Safe area support for mobile notch devices */
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+#root {
+  width: 100%;
+  min-height: 100%;
+  overflow: visible;
+}
+
+/* Prevent text selection on UI elements */
+button, .btn, [role="button"] {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* Allow text selection in message and input areas */
+textarea, input, [contenteditable="true"], .message-content {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+/* Safe area support for notches and pills */
+:root {
+  --sat: env(safe-area-inset-top);
+  --sab: env(safe-area-inset-bottom);
+  --sal: env(safe-area-inset-left);
+  --sar: env(safe-area-inset-right);
+}
+
+@keyframes message-highlight {
+  0%, 100% { 
+    background-color: transparent; 
+    transform: scale(1);
+  }
+  50% { 
+    background-color: hsl(var(--primary) / 0.1); 
+    transform: scale(1.02);
+  }
+}
+
+.message-highlight {
+  animation: message-highlight 1s ease-in-out 3;
+  border-radius: 1rem;
+}
+
+/* Custom scrollbar for better UX */
+.scroll-smooth {
+  scroll-behavior: smooth;
+}
+
+/* Theme Transition Animation */
+.theme-transitioning {
+  transition: background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+              border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.theme-to-dark {
+  animation: fade-to-dark 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+.theme-to-light {
+  animation: fade-to-light 0.25s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes fade-to-dark {
+  0% {
+    background-color: hsl(var(--background));
+  }
+  100% {
+    background-color: hsl(222.2 84% 4.9%);
+  }
+}
+
+@keyframes fade-to-light {
+  0% {
+    background-color: hsl(222.2 84% 4.9%);
+  }
+  100% {
+    background-color: hsl(var(--background));
+  }
+}
+
+/* Custom scrollbar for better UX */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+/* Autofill dark mode fix */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active{
+  -webkit-box-shadow: 0 0 0 30px hsl(var(--background)) inset !important;
+  box-shadow: 0 0 0 30px hsl(var(--background)) inset !important;
+}
+
+input:-webkit-autofill {
+  -webkit-text-fill-color: hsl(var(--foreground)) !important;
+}
+
+/* Dark mode autofill */
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover, 
+.dark input:-webkit-autofill:focus, 
+.dark input:-webkit-autofill:active{
+  -webkit-box-shadow: 0 0 0 30px hsl(222.2 84% 4.9%) inset !important;
+  box-shadow: 0 0 0 30px hsl(222.2 84% 4.9%) inset !important;
+}
+
+.dark input:-webkit-autofill {
+  -webkit-text-fill-color: hsl(210 40% 98%) !important;
+}
+
+/* Login page dark mode autofill (slate-800 bg) */
+.dark input[class*="bg-slate"]:-webkit-autofill,
+.dark input[class*="bg-slate"]:-webkit-autofill:hover,
+.dark input[class*="bg-slate"]:-webkit-autofill:focus,
+.dark input[class*="bg-slate"]:-webkit-autofill:active {
+  -webkit-box-shadow: 0 0 0 30px hsl(217.2 32.6% 17.5%) inset !important;
+  box-shadow: 0 0 0 30px hsl(217.2 32.6% 17.5%) inset !important;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: hsl(var(--muted) / 0.1);
+  border-radius: 2px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: hsl(var(--muted-foreground) / 0.3);
+  border-radius: 2px;
+  transition: background-color 0.2s ease;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground) / 0.5);
+}
+
+/* Optimize scroll performance */
+.message-list-container {
+  contain: layout style paint;
+  will-change: scroll-position;
+  -webkit-overflow-scrolling: touch;
+  /* Instant scroll positioning, smooth user-initiated scrolling via CSS */
+  scroll-behavior: auto;
+  /* GPU acceleration for smooth scrolling */
+  transform: translateZ(0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+/* Add momentum scrolling for better feel */
+.message-list-container {
+  overscroll-behavior: contain;
+}
+
+/* Optimize message rendering with transform */
+.message-list-container > div {
+  transform: translateZ(0);
+}
+
+/* Real CRM Panel Design System */
+
+@layer base {
+  :root {
+    /* Base colors - Brighter palette */
+    --background: 210 33% 99%;
+    --foreground: 218 23% 20%;
+    
+    /* Card system */
+    --card: 0 0% 100%;
+    --card-foreground: 218 23% 20%;
+    
+    /* Popover */
+    --popover: 0 0% 100%;
+    --popover-foreground: 218 23% 20%;
+    
+    /* Brand blue accent system */
+    --primary: 39 45% 48%;
+    --primary-foreground: 0 0% 100%;
+    --primary-light: 40 35% 95%;
+    --primary-dark: 39 48% 35%;
+    
+    /* Neutral secondary */
+    --secondary: 210 40% 97%;
+    --secondary-foreground: 218 23% 20%;
+    
+    /* Muted backgrounds */
+    --muted: 210 40% 97%;
+    --muted-foreground: 215 13% 44%;
+    
+    /* Accent colors */
+    --accent: 186 78% 96%;
+    --accent-foreground: 194 90% 34%;
+    
+    /* Status colors */
+    --success: 142 76% 36%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    
+    /* Borders and inputs */
+    --border: 212 34% 88%;
+    --input: 212 34% 88%;
+    --ring: 210 47% 46%;
+    
+    /* WhatsApp-style chat colors */
+    --chat-bubble-sent: 217 91% 60%;
+    --chat-bubble-sent-foreground: 0 0% 100%;
+    --chat-bubble-received: 0 0% 100%;
+    --chat-bubble-received-foreground: 220 13% 18%;
+    --chat-bubble-system: 220 14% 96%;
+    --chat-bubble-internal: 38 92% 95%;
+    
+    /* Status indicator colors */
+    --status-online: 142 76% 36%;
+    --status-busy: 0 84% 60%;
+    --status-away: 38 92% 50%;
+    --status-offline: 220 9% 46%;
+    
+    /* SLA timer colors */
+    --sla-safe: 142 76% 36%;
+    --sla-warning: 38 92% 50%;
+    --sla-critical: 0 84% 60%;
+
+    /* Conversation type colors */
+    --type-new-order: 142 76% 36%;
+    --type-new-order-foreground: 0 0% 100%;
+    --type-new-order-light: 142 76% 95%;
+    --type-insurance: 217 91% 60%;
+    --type-insurance-foreground: 0 0% 100%;
+    --type-insurance-light: 217 91% 95%;
+    --type-tracking: 0 84% 60%;
+    --type-tracking-foreground: 0 0% 100%;
+    --type-tracking-light: 0 84% 95%;
+    --type-support: 271 81% 56%;
+    --type-support-foreground: 0 0% 100%;
+    --type-support-light: 271 81% 95%;
+
+    --radius: 12px;
+    
+    /* Sidebar specific */
+    --sidebar-background: 137 13% 12%;
+    --sidebar-foreground: 40 20% 90%;
+    --sidebar-primary: 39 45% 48%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 40 21% 24%;
+    --sidebar-accent-foreground: 40 30% 92%;
+    --sidebar-border: 140 9% 24%;
+    --sidebar-ring: 39 45% 48%;
+    
+    /* Smooth transitions */
+    --transition-smooth: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-fast: all 0.15s ease-out;
+    --transition-slow: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    
+    /* Animation variables */
+    --spring: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  }
+
+  .dark {
+    --background: 218 34% 14%;
+    --foreground: 210 40% 98%;
+
+    --card: 218 30% 17%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 218 30% 17%;
+    --popover-foreground: 210 40% 98%;
+
+    --primary: 205 80% 52%;
+    --primary-foreground: 0 0% 100%;
+    --primary-light: 205 80% 34%;
+    --primary-dark: 205 80% 44%;
+
+    --secondary: 217 24% 22%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217 24% 22%;
+    --muted-foreground: 215 20.2% 65.1%;
+
+    --accent: 199 36% 24%;
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217 24% 26%;
+    --input: 217 24% 26%;
+    --ring: 205 80% 52%;
+
+    --sidebar-background: 218 28% 16%;
+    --sidebar-foreground: 240 4.8% 95.9%;
+    --sidebar-primary: 205 80% 52%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 218 24% 22%;
+    --sidebar-accent-foreground: 240 4.8% 95.9%;
+    --sidebar-border: 218 24% 24%;
+    --sidebar-ring: 205 80% 52%;
+
+    /* WhatsApp-style chat colors - Dark mode */
+    --chat-bubble-sent: 205 80% 52%;
+    --chat-bubble-sent-foreground: 0 0% 100%;
+    --chat-bubble-received: 217 24% 22%;
+    --chat-bubble-received-foreground: 210 40% 98%;
+    --chat-bubble-system: 217 24% 22%;
+    --chat-bubble-internal: 38 92% 20%;
+
+    /* Status indicator colors - Dark mode */
+    --status-online: 142 76% 36%;
+    --status-busy: 0 84% 60%;
+    --status-away: 38 92% 50%;
+    --status-offline: 220 9% 46%;
+
+    /* SLA timer colors - Dark mode */
+    --sla-safe: 142 76% 36%;
+    --sla-warning: 38 92% 50%;
+    --sla-critical: 0 84% 60%;
+
+    /* Conversation type colors - Dark mode */
+    --type-new-order: 142 76% 36%;
+    --type-new-order-foreground: 0 0% 100%;
+    --type-new-order-light: 142 76% 20%;
+    --type-insurance: 217 60% 35%;
+    --type-insurance-foreground: 0 0% 100%;
+    --type-insurance-light: 217 60% 20%;
+    --type-tracking: 0 84% 60%;
+    --type-tracking-foreground: 0 0% 100%;
+    --type-tracking-light: 0 84% 30%;
+    --type-support: 271 81% 56%;
+    --type-support-foreground: 0 0% 100%;
+    --type-support-light: 271 81% 25%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+@layer components {
+  /* Enhanced animation utilities */
+  .animate-in {
+    animation: fade-in 0.3s var(--ease-out-quart);
+  }
+  
+  .animate-out {
+    animation: fade-out 0.3s var(--ease-out-quart);
+  }
+  
+  .transition-smooth {
+    transition: var(--transition-smooth);
+  }
+  
+  .transition-fast {
+    transition: var(--transition-fast);
+  }
+  
+  .transition-slow {
+    transition: var(--transition-slow);
+  }
+  
+  /* Interactive elements */
+  .interactive {
+    @apply transition-smooth hover:scale-[1.02] active:scale-[0.98];
+  }
+  
+  .card-hover {
+    @apply transition-smooth hover:shadow-md hover:-translate-y-0.5;
+  }
+  
+  /* Focus styles */
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+
+  @layer utilities {
+  /* Hide scrollbar but keep functionality */
+  .scrollbar-hide {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;  /* Chrome, Safari and Opera */
+  }
+  
+  /* Show scrollbar on md and above */
+  .scrollbar-default {
+    -ms-overflow-style: auto;  /* IE and Edge */
+    scrollbar-width: auto;  /* Firefox */
+  }
+  
+  .scrollbar-default::-webkit-scrollbar {
+    display: block;  /* Chrome, Safari and Opera */
+  }
+}
+
+/* Safe area padding utility */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Search highlighting */
+  .search-highlight {
+    background-color: #fef08a; /* yellow-200 */
+    color: #92400e; /* amber-800 */
+    padding: 0.125rem 0.25rem;
+    border-radius: 0.25rem;
+    font-weight: 600;
+    box-shadow: 0 0 0 1px #f59e0b; /* amber-500 */
+  }
+}
+
+/* Maestro inbox: a quieter, roomier workspace with a compact action rail. */
+.support-content { background: #f5f4ef; }
+.support-pane { box-shadow: 0 8px 25px rgba(31, 35, 27, .05); }
+.support-rail { background: #17231d; }

@@ -1,0 +1,22 @@
+services:
+  api:
+    environment:
+      MAESTRO_SOCIAL_LIVE: "false"
+  web:
+    ports: !override ["127.0.0.1:13200:3000"]
+    labels: !override {}
+  support-panel:
+    ports: !override ["127.0.0.1:13210:80"]
+    labels: !override {}
+  whatsapp-backend:
+    environment:
+      APP_URL: http://localhost:13210/support
+      SANCTUM_STATEFUL_DOMAINS: localhost:13210,127.0.0.1:13210
+      SESSION_DOMAIN: localhost
+      SESSION_SECURE_COOKIE: "false"
+  scheduler:
+    environment:
+      MAESTRO_SOCIAL_LIVE: "false"
+  worker:
+    environment:
+      MAESTRO_SOCIAL_LIVE: "false"

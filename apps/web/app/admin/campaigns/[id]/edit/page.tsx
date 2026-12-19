@@ -1,0 +1,6 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
+import CampaignForm, { CampaignFormData } from '../../CampaignForm';
+type Session = { token: string; organization: { id: string; name: string } };
+export default function EditCampaignPage() { const { id } = useParams<{ id: string }>(); const [data, setData] = useState<CampaignFormData | null>(null); const [error, setError] = useState(''); useEffect(() => { const session = JSON.parse(sessionStorage.getItem('logisti-cms-session') || 'null') as Session | null; if (!session) { setError('Sign in to administration.'); return; } fetch(`/backend/api/v1/admin/marketing/campaigns/${id}`, { headers: { Accept: 'application/json', Authorization: `Bearer ${session.token}`, 'X-Organization-ID': session.organization.id } }).then(async (response) => { const payload = await response.json(); if (!response.ok) throw new Error(payload.message || 'Unable to load campaign.'); setData(payload.data); }).catch((reason) => setError(reason instanceof Error ? reason.message : 'Unable to load campaign.')); }, [id]); if (error) return <main className="cms-admin-login"><p>{error}</p></main>; if (!data) return <main className="cms-admin-login"><p>Loading campaign…</p></main>; return <CampaignForm initial={data} editing />; }

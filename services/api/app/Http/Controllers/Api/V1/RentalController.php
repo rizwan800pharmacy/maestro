@@ -1,0 +1,180 @@
+<?php
+namespace App\Http\Controllers\Api\V1;
+use App\Http\Controllers\Controller;
+use App\Models\RentalVehicle;
+use App\Models\RentalCustomer;
+use App\Models\CarRental;
+use App\Models\RentalMaintenanceBlock;
+use App\Models\RentalLocation;
+use App\Services\RentalService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+class RentalController extends Controller {
+ private function dates(Request $r, bool $required=false): array {
+  $data=$r->validate(['pickup_date'=>[$required?'required':'nullable','required_with:return_date','date_format:Y-m-d'], 'return_date'=>[$required?'required':'nullable','required_with:pickup_date','date_format:Y-m-d','after:pickup_date'],'rate_period'=>['nullable','in:daily,weekly,monthly']]);
+  if(!empty($data['pickup_date'])&&!empty($data['return_date'])&&\Carbon\CarbonImmutable::parse($data['pickup_date'])->diffInDays(\Carbon\CarbonImmutable::parse($data['return_date']))>366)throw \Illuminate\Validation\ValidationException::withMessages(['return_date'=>'Rental requests cannot exceed 366 days.']);
+  return $data;
+ }
+ public function vehicles(Request $r) {
+  $d=$this->dates($r); $f=$r->validate(['q'=>['nullable','string','max:120'],'branch'=>['nullable','string','max:80',Rule::exists('rental_locations','name')->where('active',true)],'return_branch_id'=>['nullable','string','size:26',Rule::exists('rental_locations','public_id')->where('active',true)],'pickup_location'=>['nullable','string','max:200'],'category'=>['nullable','in:Economy,Sedan,SUV,Luxury,Sports'],'max_daily_rate'=>['nullable','numeric','min:0'],'ids'=>['nullable','string','max:500'],'sort'=>['nullable','in:newest'],'coupon_code'=>['nullable','string','max:40','regex:/^[A-Za-z0-9_-]+$/']]);if(!empty($f['coupon_code']))$d['coupon_code']=strtoupper($f['coupon_code']);if(!empty($f['return_branch_id']))$d['return_branch_id']=$f['return_branch_id'];if(!empty($f['pickup_location']))$d['pickup_location']=$f['pickup_location'];
+  if (!empty($d['pickup_date'])) app(\App\Services\RentalHoldService::class)->expireDue();
+  $q=RentalVehicle::where('status','available');
+  if($s=$f['q']??null) $q->where(fn($q)=>$q->whereRaw('LOWER(name) LIKE ?', ['%'.mb_strtolower($s).'%'])->orWhereRaw('LOWER(brand) LIKE ?', ['%'.mb_strtolower($s).'%']));
+  foreach(['branch','category'] as $key) if($r->filled($key))$q->where($key,$f[$key]);
+  if($r->filled('max_daily_rate')) $q->where('daily_rate','<=',$f['max_daily_rate']);
+  if($r->filled('ids'))$q->whereIn('public_id',explode(',',$f['ids']));
+  if(!empty($d['pickup_date'])) { $q->whereDoesntHave('rentals',fn($b)=>$b->whereIn('status',RentalService::BLOCKING)->where('pickup_date','<',$d['return_date'])->where('return_date','>',$d['pickup_date']))->whereDoesntHave('maintenanceBlocks',fn($b)=>$b->whereDate('start_date','<',$d['return_date'])->whereDate('end_date','>',$d['pickup_date']))->whereDoesntHave('replacementProposals',fn($b)=>$b->blockingBetween($d['pickup_date'],$d['return_date'])); }
+  $vehicles=($f['sort']??null)==='newest' ? $q->orderByDesc('created_at')->orderByDesc('id')->limit(100)->get() : $q->orderBy('daily_rate')->limit(100)->get();
+  return response()->json(['data'=>$vehicles->map(function($v)use($d){$a=$v->only(['public_id','reference','name','brand','year','category','branch','color','seats','bags','transmission','fuel','daily_rate','weekly_rate','monthly_rate','deposit','daily_km','status','image_url','image_gallery','video_url','description','features','created_at']);$a['id']=$v->public_id; if(!empty($d['pickup_date'])){$service=app(RentalService::class);$a['quote']=$service->quote($v,$d);$a['quote']['fingerprint']=$service->quoteFingerprint($v,$d,$a['quote']);}return $a;}),'meta'=>['count'=>$vehicles->count(),'hold_minutes'=>app(\App\Services\RentalHoldService::class)->durationMinutes(),'demo'=>true,'availability'=>'Date ranges exclude requested, confirmed and active rentals; return date is exclusive.','public_url'=>config('rental.public_url')]]);
+ }
+ public function show(RentalVehicle $vehicle) { abort_unless($vehicle->status==='available',404);return response()->json(['data'=>$vehicle->makeHidden(['id','plate','odometer'])]); }
+ public function locations() { return response()->json(['data'=>RentalLocation::where('active',true)->orderBy('name')->get(['public_id','name','name_ar'])]); }
+ public function adminLocations() { return response()->json(['data'=>RentalLocation::orderBy('name')->get(['public_id','name','name_ar','active'])]); }
+ public function storeLocation(Request $request) {
+  $data=$request->validate(['name'=>['required','string','max:80',Rule::unique('rental_locations','name')],'name_ar'=>['nullable','string','max:120']]);
+  return response()->json(['data'=>RentalLocation::create($data)->only(['public_id','name','name_ar','active'])],201);
+ }
+ public function updateLocation(Request $request,RentalLocation $location) {
+  $data=$request->validate(['name_ar'=>['nullable','string','max:120'],'active'=>['required','boolean']]);
+  return DB::transaction(function()use($location,$data){
+   $location=RentalLocation::whereKey($location->id)->lockForUpdate()->firstOrFail();
+   if(!$data['active'] && RentalVehicle::where('branch',$location->name)->exists()) throw \Illuminate\Validation\ValidationException::withMessages(['active'=>'Move this location’s vehicles to another branch before deactivating it.']);
+   if(!$data['active'] && CarRental::where('return_branch_id',$location->id)->whereIn('status',RentalService::BLOCKING)->exists()) throw \Illuminate\Validation\ValidationException::withMessages(['active'=>'Resolve bookings returning to this branch before deactivating it.']);
+   $location->update($data);return response()->json(['data'=>$location->only(['public_id','name','name_ar','active'])]);
+  });
+ }
+ public function requestRental(Request $r, RentalService $service) {
+  $this->dates($r,true);
+  if(is_string($r->input('coupon_code')))$r->merge(['coupon_code'=>strtoupper(trim($r->input('coupon_code')))]);
+  $phone=$r->input('phone');
+  if(is_string($phone) && strlen($phone)<=32 && preg_match('/^\+?[0-9 ().-]+$/D',$phone)) $r->merge(['phone'=>preg_replace('/[^0-9]/','',$phone)]);
+  $d=$r->validate(['vehicle_id'=>['required','exists:rental_vehicles,public_id'],'name'=>['required','string','max:120'],'phone'=>['required','regex:/^[+]?[0-9]{8,15}$/'],'email'=>['nullable','email','max:180'],'customer_type'=>['nullable','in:resident,tourist,corporate'],'pickup_date'=>['required','date_format:Y-m-d','after_or_equal:today'],'return_date'=>['required','date_format:Y-m-d','after:pickup_date'],'rate_period'=>['nullable','in:daily,weekly,monthly'],'pickup_location'=>['required','string','max:200'],'return_location'=>['nullable','string','max:200'],'return_branch_id'=>['nullable','string','size:26',Rule::exists('rental_locations','public_id')->where('active',true)],'notes'=>['nullable','string','max:2000'],'coupon_code'=>['nullable','string','max:40','regex:/^[A-Z0-9_-]+$/'],'quote_fingerprint'=>['nullable','string','size:64','regex:/^[a-f0-9]{64}$/'],'consent'=>['accepted'],'attribution'=>['nullable','array'],'attribution.utm_source'=>['nullable','string','max:120'],'attribution.utm_medium'=>['nullable','string','max:120'],'attribution.utm_campaign'=>['nullable','string','max:180'],'attribution.utm_content'=>['nullable','string','max:180']]);
+  $d['source']=$r->attributes->get('rental_source','website');
+  $rental=$service->reserve($d);
+  return response()->json(['data'=>['id'=>$rental->public_id,'reference'=>$rental->reference,'status'=>$rental->status,'hold_expires_at'=>$rental->hold_expires_at?->toIso8601String(),'total_amount'=>$rental->total_amount,'deposit'=>$rental->deposit,'message'=>'Request received. The vehicle is held temporarily; an agent must confirm your booking. No payment has been taken.']],201);
+ }
+ public function agentRequest(Request $r,RentalService $service) { $r->attributes->set('rental_source','agent');return $this->requestRental($r,$service); }
+ public function whatsappEnquiry(Request $r) {
+  $d=$r->validate(['vehicle_id'=>['required','exists:rental_vehicles,public_id'],'attribution'=>['nullable','array'],'attribution.utm_source'=>['nullable','string','max:120'],'attribution.utm_medium'=>['nullable','string','max:120'],'attribution.utm_campaign'=>['nullable','string','max:180'],'attribution.utm_content'=>['nullable','string','max:180'],'attribution.utm_term'=>['nullable','string','max:180'],'attribution.fbclid'=>['nullable','string','max:255']]);
+  $vehicle=RentalVehicle::where('public_id',$d['vehicle_id'])->where('status','available')->firstOrFail();
+  $settings=\App\Models\PlatformSetting::where('group','integrations')->where('key','channels')->first()?->value ?? [];
+  $phone=preg_replace('/\D+/','',(string)($settings['whatsapp_business_phone']??''));
+  abort_unless(preg_match('/^[1-9][0-9]{7,14}$/',$phone),503,'WhatsApp is not configured. Please use the rental request form.');
+  $form=\App\Models\MarketingForm::where('slug','rental-enquiry')->where('status','published')->first();
+  $version=$form?->versions()->where('version',$form->current_version)->first();
+  abort_unless($form && $version,503,'Enquiries are temporarily unavailable. Please try again.');
+  $lead=\App\Models\CrmLead::create(['marketing_form_id'=>$form->id,'marketing_form_version_id'=>$version->id,'status'=>'new','name'=>'WhatsApp visitor','message'=>'WhatsApp button clicked for '.$vehicle->name.'; message not yet confirmed.','data'=>['vehicle_id'=>$vehicle->public_id,'vehicle_name'=>$vehicle->name,'enquiry_channel'=>'whatsapp','whatsapp_status'=>'unconfirmed'],'attribution'=>array_merge($d['attribution']??[],['source_channel'=>'whatsapp']),'consent_text'=>'Anonymous WhatsApp enquiry click; no contact details supplied.','consented_at'=>now(),'ip_hash'=>hash_hmac('sha256',(string)$r->ip(),config('app.key'))]);
+  return response()->json(['data'=>['reference'=>$lead->public_id,'phone'=>$phone]],201);
+ }
+ public function dashboard() {
+  app(\App\Services\RentalHoldService::class)->expireDue();
+  return response()->json(['data'=>['vehicles'=>RentalVehicle::orderBy('name')->get(),'customers'=>RentalCustomer::orderBy('name')->get(),'rentals'=>CarRental::with('vehicle','customer','actualReturnBranch')->latest()->get(),'counts'=>['fleet'=>RentalVehicle::count(),'customers'=>RentalCustomer::count(),'active'=>CarRental::where('status','active')->count(),'requests'=>CarRental::where('status','requested')->count(),'confirmed'=>CarRental::where('status','confirmed')->count(),'rental_value'=>(float)CarRental::whereIn('status',['confirmed','active','completed'])->sum('total_amount')]]]);
+ }
+ public function customerAccounts() { $q=\App\Models\MaestroCustomerAccount::query();if(!app()->environment(['local','testing']))$q->where('testing',false);return response()->json(['data'=>$q->orderByDesc('id')->get()->map(fn($a)=>['public_id'=>$a->public_id,'name'=>$a->name,'channel'=>$a->channel,'identifier'=>$a->identifier,'profile_email'=>$a->profile_email,'testing'=>$a->testing,'created_at'=>$a->created_at])]); }
+ public function holdSettings() { return response()->json(['data'=>['minutes'=>app(\App\Services\RentalHoldService::class)->durationMinutes()]]); }
+ public function updateHoldSettings(Request $request) {
+  $data=$request->validate(['minutes'=>['required','integer','min:1','max:10080']]);
+  DB::transaction(function()use($request,$data){
+   $before=app(\App\Services\RentalHoldService::class)->durationMinutes();
+   \App\Models\PlatformSetting::updateOrCreate(['group'=>'rental','key'=>'holds'],['value'=>['minutes'=>(int)$data['minutes']],'updated_by'=>$request->user()->id]);
+   DB::table('audit_logs')->insert(['actor_id'=>$request->user()->id,'organization_id'=>$request->attributes->get('organization')->id,'action'=>'rental.hold_settings.updated','resource_type'=>'rental_settings','resource_id'=>'holds','before'=>json_encode(['minutes'=>$before]),'after'=>json_encode(['minutes'=>(int)$data['minutes']]),'request_id'=>$request->header('X-Request-ID'),'ip_address'=>$request->ip(),'created_at'=>now()]);
+  });
+  return $this->holdSettings();
+ }
+ public function storeVehicle(Request $r) { $d=$r->validate($this->vehicleRules());$v=RentalVehicle::create($d);return response()->json(['data'=>$v],201); }
+ private function vehicleRules(?RentalVehicle $v=null): array {
+  return ['reference'=>['required','string','max:40',Rule::unique('rental_vehicles')->ignore($v?->id)],'name'=>['required','string','max:180'],'brand'=>['required','string','max:80'],'year'=>['required','integer','between:2018,2030'],'category'=>['required','in:Economy,Sedan,SUV,Luxury,Sports'],'branch'=>['required',Rule::exists('rental_locations','name')->where('active',true)],'plate'=>['required','string','max:40',Rule::unique('rental_vehicles')->ignore($v?->id)],'color'=>['required','string','max:40'],'seats'=>['required','integer','between:2,9'],'bags'=>['sometimes','integer','between:0,10'],'daily_rate'=>['required','numeric','min:1'],'weekly_rate'=>['required','numeric','min:1'],'monthly_rate'=>['required','numeric','min:1'],'deposit'=>['required','numeric','min:0'],'image_url'=>['required','string','max:1000','regex:~^(?:/assets/maestro/|/backend/api/v1/media/[0-9A-HJKMNP-TV-Z]{26}/file$|https://)~'],'image_gallery'=>['nullable','array','max:12'],'image_gallery.*'=>['required','string','max:1000','regex:~^(?:/assets/maestro/|/backend/api/v1/media/[0-9A-HJKMNP-TV-Z]{26}/file$|https://)~'],'video_url'=>['nullable','string','max:1000','regex:~^(?:/assets/maestro/|/backend/api/v1/media/[0-9A-HJKMNP-TV-Z]{26}/file$|https://)~'],'description'=>['nullable','string','max:3000'],'status'=>['required','in:available,maintenance,inactive'],'daily_km'=>['sometimes','integer','min:0'],'odometer'=>['sometimes','integer','min:0']];
+ }
+ public function updateVehicle(Request $r,RentalVehicle $vehicle) { $vehicle->update($r->validate($this->vehicleRules($vehicle)));return response()->json(['data'=>$vehicle]); }
+ public function storeCustomer(Request $r) { $r->merge(['phone'=>preg_replace('/[^0-9]/','',(string)$r->phone)]); $d=$r->validate(['name'=>['required','string','max:120'],'phone'=>['required','regex:/^[+]?[0-9]{8,15}$/',Rule::unique('rental_customers')],'email'=>['nullable','email','max:180'],'nationality'=>['nullable','string','max:80'],'type'=>['required','in:resident,tourist,corporate'],'license_number'=>['nullable','string','max:80'],'license_expires_at'=>['nullable','date'],'verification_status'=>['required','in:pending,verified']]);return response()->json(['data'=>RentalCustomer::create($d)],201); }
+ public function updateCustomer(Request $r,RentalCustomer $customer) {
+  $r->merge(['phone'=>preg_replace('/[^0-9]/','',(string)$r->phone)]);
+  $d=$r->validate(['name'=>['required','string','max:120'],'phone'=>['required','regex:/^[+]?[0-9]{8,15}$/',Rule::unique('rental_customers')->ignore($customer->id)],'email'=>['nullable','email','max:180'],'nationality'=>['nullable','string','max:80'],'type'=>['required','in:resident,tourist,corporate'],'license_number'=>['nullable','required_if:verification_status,verified','string','max:80'],'license_expires_at'=>['nullable','required_if:verification_status,verified','date'],'verification_status'=>['required','in:pending,verified']]);
+  $customer->update($d);return response()->json(['data'=>$customer]);
+ }
+ public function updateStatus(Request $r,CarRental $rental) {
+  $d=$r->validate(['status'=>['required','in:confirmed,active,cancelled']]);
+  app(\App\Services\RentalHoldService::class)->expireDue();
+  return DB::transaction(function()use($rental,$d){
+   RentalVehicle::whereKey($rental->rental_vehicle_id)->lockForUpdate()->firstOrFail();$rental->refresh();
+   abort_if($rental->status==='requested' && $rental->hold_expires_at && $rental->hold_expires_at->lte(now()),422,'This hold has expired. Create a new request after checking availability.');
+   $allowed=['requested'=>['confirmed','cancelled'],'confirmed'=>['active','cancelled'],'active'=>['completed'],'completed'=>[],'cancelled'=>[]];
+   abort_unless(in_array($d['status'],$allowed[$rental->status]??[]),422,'Invalid rental status transition.');
+   if(in_array($d['status'],['confirmed','active'])) {
+    abort_if($rental->location_review_required,422,'Review and resolve the vehicle location before proceeding.');
+    abort_unless($rental->vehicle->status==='available',422,'Vehicle is not in service.');
+    abort_unless(!$rental->vehicle->maintenanceBlocks()->whereDate('start_date','<',$rental->return_date->toDateString())->whereDate('end_date','>',$rental->pickup_date->toDateString())->exists(),422,'Vehicle has a conflicting maintenance block.');
+    abort_unless(!$rental->vehicle->replacementProposals()->blockingBetween($rental->pickup_date->toDateString(),$rental->return_date->toDateString())->exists(),422,'Vehicle has a conflicting replacement reservation.');
+    abort_unless(!CarRental::where('rental_vehicle_id',$rental->rental_vehicle_id)->where('id','!=',$rental->id)->whereIn('status',RentalService::BLOCKING)->where('pickup_date','<',$rental->return_date->toDateString())->where('return_date','>',$rental->pickup_date->toDateString())->exists(),422,'Vehicle has a conflicting rental.');
+    abort_unless($rental->customer->verification_status==='verified' && $rental->customer->license_number && $rental->customer->license_expires_at?->gte($rental->return_date),422,'Verify the customer and a driving license valid through the return date first.');
+   }
+   $rental->update($d);return response()->json(['data'=>$rental->load('vehicle','customer')]);
+  });
+ }
+ public function recordReturn(Request $request,CarRental $rental) {
+  $data=$request->validate(['actual_return_branch_id'=>['required','string','size:26',Rule::exists('rental_locations','public_id')->where('active',true)],'odometer'=>['required','integer','min:0','max:4294967295'],'fuel_percent'=>['required','integer','between:0,100'],'damage_reported'=>['required','boolean'],'damage_details'=>['nullable','required_if:damage_reported,true','string','max:2000'],'safe_to_rent'=>['required','boolean'],'notes'=>['nullable','string','max:2000']]);
+  return DB::transaction(function()use($rental,$request,$data){
+   $vehicle=RentalVehicle::whereKey($rental->rental_vehicle_id)->lockForUpdate()->firstOrFail();
+   $rental->refresh();
+   abort_unless($rental->status==='active',422,'Only an active rental can be returned.');
+   $branch=RentalLocation::where('public_id',$data['actual_return_branch_id'])->where('active',true)->lockForUpdate()->first();
+   if(!$branch) throw \Illuminate\Validation\ValidationException::withMessages(['actual_return_branch_id'=>'This branch is no longer active.']);
+   if((int)$data['odometer'] < (int)$vehicle->odometer) throw \Illuminate\Validation\ValidationException::withMessages(['odometer'=>'Return odometer cannot be lower than the vehicle’s recorded odometer.']);
+   $previousBranch=$vehicle->branch;$previousStatus=$vehicle->status;
+   $upcoming=0;
+   if($previousBranch!==$branch->name) $upcoming=CarRental::where('rental_vehicle_id',$vehicle->id)->where('id','!=',$rental->id)->whereIn('status',RentalService::BLOCKING)->whereDate('return_date','>',now()->toDateString())->update(['location_review_required'=>true]);
+   $inspection=['fuel_percent'=>(int)$data['fuel_percent'],'damage_reported'=>(bool)$data['damage_reported'],'damage_details'=>$data['damage_details']??null,'safe_to_rent'=>(bool)$data['safe_to_rent']];
+   $rental->update(['status'=>'completed','actual_return_branch_id'=>$branch->id,'returned_at'=>now(),'return_odometer'=>$data['odometer'],'return_notes'=>$data['notes']??null,'return_inspection'=>$inspection]);
+   if($inspection['damage_reported']) \App\Models\RentalDamageCase::create(['car_rental_id'=>$rental->id,'description'=>$inspection['damage_details'],'status'=>'open','reported_by'=>$request->user()->id]);
+   $vehicle->update(['branch'=>$branch->name,'odometer'=>$data['odometer'],'status'=>$inspection['safe_to_rent'] ? $previousStatus : 'maintenance']);
+   $affected=$inspection['safe_to_rent'] ? 0 : CarRental::where('rental_vehicle_id',$vehicle->id)->where('id','!=',$rental->id)->whereIn('status',RentalService::BLOCKING)->whereDate('return_date','>',now()->toDateString())->count();
+   DB::table('audit_logs')->insert(['actor_id'=>$request->user()->id,'organization_id'=>$request->attributes->get('organization')->id,'action'=>'rental.return.recorded','resource_type'=>'car_rental','resource_id'=>$rental->public_id,'before'=>json_encode(['branch'=>$previousBranch,'vehicle_status'=>$previousStatus]),'after'=>json_encode(['branch'=>$branch->name,'odometer'=>(int)$data['odometer'],'vehicle_status'=>$vehicle->status,'inspection'=>$inspection,'upcoming_rentals'=>$upcoming]),'request_id'=>$request->header('X-Request-ID'),'ip_address'=>$request->ip(),'created_at'=>now()]);
+   return response()->json(['data'=>$rental->load('vehicle','customer'),'meta'=>['upcoming_rentals_to_review'=>$upcoming,'unavailable_vehicle_bookings'=>$affected]]);
+  });
+ }
+ public function resolveLocationReview(Request $request,CarRental $rental) {
+  $data=$request->validate(['notes'=>['required','string','min:5','max:1000']]);
+  return DB::transaction(function()use($request,$rental,$data){
+   RentalVehicle::whereKey($rental->rental_vehicle_id)->lockForUpdate()->firstOrFail();$rental->refresh();
+   abort_unless($rental->location_review_required,422,'This booking does not require a location review.');
+   $rental->update(['location_review_required'=>false]);
+   DB::table('audit_logs')->insert(['actor_id'=>$request->user()->id,'organization_id'=>$request->attributes->get('organization')->id,'action'=>'rental.location_review.resolved','resource_type'=>'car_rental','resource_id'=>$rental->public_id,'after'=>json_encode(['notes'=>$data['notes']]),'request_id'=>$request->header('X-Request-ID'),'ip_address'=>$request->ip(),'created_at'=>now()]);
+   return response()->json(['data'=>$rental]);
+  });
+ }
+ public function maintenanceIndex(RentalVehicle $vehicle) { return response()->json(['data'=>$vehicle->maintenanceBlocks()->orderBy('start_date')->get(['public_id','start_date','end_date','reason'])]); }
+ public function maintenanceStore(Request $request,RentalVehicle $vehicle) {
+  $data=$request->validate(['start_date'=>['required','date_format:Y-m-d'],'end_date'=>['required','date_format:Y-m-d','after:start_date'],'reason'=>['required','string','max:255']]);
+  return DB::transaction(function()use($vehicle,$data){
+   $v=RentalVehicle::whereKey($vehicle->id)->lockForUpdate()->firstOrFail();
+   app(\App\Services\RentalHoldService::class)->expireForLockedVehicle($v->id);
+   if($v->rentals()->whereIn('status',RentalService::BLOCKING)->where('pickup_date','<',$data['end_date'])->where('return_date','>',$data['start_date'])->exists()) throw \Illuminate\Validation\ValidationException::withMessages(['start_date'=>'Maintenance overlaps an existing rental.']);
+   if($v->replacementProposals()->blockingBetween($data['start_date'],$data['end_date'])->exists()) throw \Illuminate\Validation\ValidationException::withMessages(['start_date'=>'Maintenance overlaps a replacement reservation.']);
+   if($v->maintenanceBlocks()->whereDate('start_date','<',$data['end_date'])->whereDate('end_date','>',$data['start_date'])->exists()) throw \Illuminate\Validation\ValidationException::withMessages(['start_date'=>'Maintenance overlaps an existing block.']);
+   $block=$v->maintenanceBlocks()->create($data);return response()->json(['data'=>$block->only(['public_id','start_date','end_date','reason'])],201);
+  });
+ }
+ public function maintenanceDestroy(RentalVehicle $vehicle,RentalMaintenanceBlock $block) {
+  abort_unless($block->rental_vehicle_id===$vehicle->id,404);
+  DB::transaction(function()use($vehicle,$block){RentalVehicle::whereKey($vehicle->id)->lockForUpdate()->firstOrFail();$block->delete();});return response()->noContent();
+ }
+ public function supportAvailability(Request $r, RentalVehicle $vehicle) {
+  $this->integration($r);$d=$r->validate(['start'=>['required','date_format:Y-m-d'],'end'=>['required','date_format:Y-m-d','after:start']]);
+  app(\App\Services\RentalHoldService::class)->expireDue();
+  $start=\Carbon\CarbonImmutable::parse($d['start']);$end=\Carbon\CarbonImmutable::parse($d['end']);abort_if($start->diffInDays($end)>93,422,'Date range is too large.');
+  $blocked=$vehicle->rentals()->whereIn('status',RentalService::BLOCKING)->where('pickup_date','<',$d['end'])->where('return_date','>',$d['start'])->get(['pickup_date','return_date'])->map(fn($r)=>['start'=>$r->pickup_date->toDateString(),'end'=>$r->return_date->toDateString()]);
+  $maintenance=$vehicle->maintenanceBlocks()->whereDate('start_date','<',$d['end'])->whereDate('end_date','>',$d['start'])->get(['start_date','end_date'])->map(fn($m)=>['start'=>$m->start_date->toDateString(),'end'=>$m->end_date->toDateString()]);
+  $replacements=$vehicle->replacementProposals()->blockingBetween($d['start'],$d['end'])->get(['start_date','end_date','status'])->map(fn($p)=>['start'=>$p->start_date->toDateString(),'end'=>$p->status==='active'?$d['end']:$p->end_date->toDateString()]);
+  $blocked=$blocked->concat($maintenance)->concat($replacements)->values();
+  return response()->json(['data'=>['vehicle_id'=>$vehicle->public_id,'in_service'=>$vehicle->status==='available','blocked'=>$blocked],'meta'=>['return_date_exclusive'=>true]]);
+ }
+ public function supportRequest(Request $r,RentalService $service) { $this->integration($r);return $this->agentRequest($r,$service); }
+ public function supportVehicles(Request $r) { $this->integration($r);return $this->vehicles($r); }
+ public function supportCustomer(Request $r) {
+  $this->integration($r);$r->validate(['phone'=>['required','string','max:40']]);$phone=preg_replace('/[^0-9]/','',$r->phone);
+  $c=RentalCustomer::where('phone',$phone)->orWhere('phone','+'.$phone)->first();
+  return response()->json(['data'=>$c?['name'=>$c->name,'type'=>$c->type,'verification_status'=>$c->verification_status,'documents'=>DB::table('rental_customer_documents')->where('rental_customer_id',$c->id)->orderByDesc('id')->get(['public_id','name','mime','size','created_at']),'rentals'=>$c->rentals()->with('vehicle')->latest()->get()->map(fn($b)=>['reference'=>$b->reference,'vehicle'=>$b->vehicle->name,'pickup_date'=>$b->pickup_date->toDateString(),'return_date'=>$b->return_date->toDateString(),'status'=>$b->status,'total_amount'=>$b->total_amount,'payment_status'=>$b->payment_status])]:null]);
+ }
+ private function integration(Request $r):void { $token=(string)config('services.support.integration_token');abort_unless($token!=='' && hash_equals($token,(string)$r->header('X-Support-Integration-Token')),401); }
+}

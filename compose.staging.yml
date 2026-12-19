@@ -1,0 +1,129 @@
+name: maestro-stage
+services:
+  api:
+    build: {context: ./services/api, target: development}
+    command: sh -c "php artisan migrate --force && php artisan db:seed --class=MaestroDemoSeeder --force && php artisan db:seed --class=MaestroMarketingSeeder --force && php -S 0.0.0.0:8000 -t public"
+    environment: &api-env
+      APP_NAME: Maestro
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${APP_KEY:?required}
+      APP_URL: https://maestroren.omniservex.com
+      RENTAL_PUBLIC_URL: https://maestroren.omniservex.com
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:?required}
+      DB_CONNECTION: pgsql
+      DB_HOST: postgres
+      DB_DATABASE: maestro
+      DB_USERNAME: maestro
+      DB_PASSWORD: ${DB_PASSWORD:?required}
+      CACHE_STORE: database
+      SESSION_DRIVER: file
+      QUEUE_CONNECTION: database
+      LOG_CHANNEL: stderr
+      MAIL_MAILER: log
+      FILESYSTEM_DISK: public
+      SUPPORT_INTEGRATION_TOKEN: ${SUPPORT_INTEGRATION_TOKEN:?required}
+      META_APP_ID: ${META_APP_ID:-}
+      META_APP_SECRET: ${META_APP_SECRET:-}
+      META_FACEBOOK_PAGE_ID: ${META_FACEBOOK_PAGE_ID:-}
+      META_FACEBOOK_PAGE_ACCESS_TOKEN: ${META_FACEBOOK_PAGE_ACCESS_TOKEN:-}
+      META_INSTAGRAM_ACCOUNT_ID: ${META_INSTAGRAM_ACCOUNT_ID:-}
+      META_INSTAGRAM_ACCESS_TOKEN: ${META_INSTAGRAM_ACCESS_TOKEN:-}
+      MAESTRO_LIVE_SOCIAL: "true"
+    volumes: ["api_media:/var/www/api/storage/app/public"]
+    depends_on:
+      postgres: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/api/v1/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 90s
+    restart: unless-stopped
+  web:
+    build: {context: ., target: development}
+    environment:
+      CMS_API_URL: http://api:8000
+      NEXT_PUBLIC_SITE_URL: https://maestroren.omniservex.com
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports: ["127.0.0.1:13200:3000"]
+    depends_on:
+      api: {condition: service_healthy}
+    restart: unless-stopped
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: maestro
+      POSTGRES_USER: maestro
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?required}
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U maestro -d maestro"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+  whatsapp-backend:
+    build: ./apps/whatsapp/backend
+    command: sh -c "php artisan migrate --force && php artisan db:seed --class=MaestroSupportSeeder --force && php artisan serve --host=0.0.0.0 --port=8010"
+    environment:
+      RENTAL_DEMO_MODE: "true"
+      MAESTRO_DOCUMENT_COLLECTION: "true"
+      APP_NAME: Maestro Customer Care
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_KEY: ${SUPPORT_APP_KEY:?required}
+      APP_URL: http://localhost:13210
+      DB_CONNECTION: mysql
+      DB_HOST: support-mysql
+      DB_DATABASE: maestro_support
+      DB_USERNAME: maestro
+      DB_PASSWORD: ${SUPPORT_DB_PASSWORD:?required}
+      DB_CRM_HOST: support-mysql
+      DB_CRM_DATABASE: maestro_support
+      DB_CRM_USERNAME: maestro
+      DB_CRM_PASSWORD: ${SUPPORT_DB_PASSWORD:?required}
+      SESSION_DRIVER: file
+      SESSION_COOKIE: maestro_support_session
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      MAIL_MAILER: log
+      LOGISTI_IDENTITY_URL: http://api:8000
+      SUPPORT_INTEGRATION_TOKEN: ${SUPPORT_INTEGRATION_TOKEN:?required}
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:?required}
+      SANCTUM_STATEFUL_DOMAINS: localhost:13210
+    volumes: ["support_media:/var/www/html/storage/app/public", "support_private:/var/www/html/storage/app/private"]
+    depends_on:
+      support-mysql: {condition: service_healthy}
+      api: {condition: service_healthy}
+    restart: unless-stopped
+  support-panel:
+    build: ./apps/whatsapp/support-panel
+    environment:
+      VITE_PROXY_TARGET: http://whatsapp-backend:8010
+      VITE_RENTAL_DEMO: "true"
+      VITE_APP_NAME: Maestro Rent a Car
+      VITE_APP_TITLE: Maestro Customer Care
+      VITE_APP_LOGO_URL: /maestro-logo.png
+    ports: ["127.0.0.1:13210:3010"]
+    depends_on: [whatsapp-backend]
+    restart: unless-stopped
+  support-mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: maestro_support
+      MYSQL_USER: maestro
+      MYSQL_PASSWORD: ${SUPPORT_DB_PASSWORD:?required}
+      MYSQL_ROOT_PASSWORD: ${SUPPORT_DB_ROOT_PASSWORD:?required}
+    volumes: ["support_database:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -umaestro -p$${MYSQL_PASSWORD}"]
+      interval: 5s
+      start_period: 30s
+      retries: 30
+    restart: unless-stopped
+volumes:
+  postgres_data:
+  support_database:
+  support_media:
+  support_private:
+  api_media:

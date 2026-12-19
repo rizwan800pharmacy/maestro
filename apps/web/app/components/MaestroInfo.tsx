@@ -1,0 +1,13 @@
+'use client';
+import Link from 'next/link';
+import {useState} from 'react';
+import {Menu, X} from 'lucide-react';
+import {useWebsiteLanguage,WebsiteLanguageSwitch} from './WebsiteLanguage';
+import CustomerAccount from './CustomerAccount';
+import MaestroMainNav from './MaestroMainNav';
+import AppDownloadLinks from './AppDownloadLinks';
+import SocialProfiles from './SocialProfiles';
+import '../maestro.css';
+const mainLinks=[['/cars','Our cars'],['/services','Services'],['/offers','Offers'],['/blog','Blog'],['/contact','Contact']];
+const footerLinks=[['/','Home'],...mainLinks,['/locations','Locations'],['/gallery','Gallery'],['/about','About'],['/how-it-works','How it works'],['/faq','FAQs']];
+export default function MaestroInfo({title,eyebrow,children,heroImage,hideHero=false}:{title:string;eyebrow:string;children:React.ReactNode;heroImage?:string;hideHero?:boolean}){const {language,t}=useWebsiteLanguage();const [open,setOpen]=useState(false);return <div className="maestro-site" lang={language} dir={language==='ar'?'rtl':'ltr'}><header className="m-nav"><Link href="/"><img src="/assets/maestro/logo.png" alt="Maestro Rent a Car"/></Link><MaestroMainNav open={open} onNavigate={()=>setOpen(false)}/><div><WebsiteLanguageSwitch/><CustomerAccount/><Link className="m-btn small" href="/#fleet">{t('Find your car')} ↗</Link><button type="button" className="m-mobile" aria-label={language==='ar'?'القائمة':'Menu'} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?<X/>:<Menu/>}</button></div></header><main><section className={`m-info-hero${hideHero?" m-info-hero-hidden":""}`} style={heroImage?{backgroundImage:`linear-gradient(90deg,#06251ded,#06251d80),url(${JSON.stringify(heroImage)})`}:undefined}><p className="m-eyebrow">{t(eyebrow)}</p><h1>{t(title)}</h1><p>Maestro Rent a Car · Dubai & Abu Dhabi</p></section><section className="m-container m-info-content">{children}</section></main><footer className="m-footer"><div className="m-container"><div><img src="/assets/maestro/logo.png" alt="Maestro"/><p>{t('Every journey starts here.')}</p></div><div><h4>{t('Explore')}</h4><div className="m-footer-explore">{footerLinks.map(([url,label])=><Link key={url} href={url}>{t(label)}</Link>)}</div></div><div><h4>{t('Contact')}</h4><Link href="/rental-requirements">{language==='ar'?'متطلبات الإيجار':'Rental requirements'}</Link><Link href="/rental-support">{language==='ar'?'دعم الإيجار':'Rental support'}</Link><a href="tel:+97142666277">+971 4 266 6277</a><a href="mailto:info@maestrorentcar.com">info@maestrorentcar.com</a><SocialProfiles/></div><div className="m-footer-app"><AppDownloadLinks ar={language==='ar'}/></div></div></footer></div>}
