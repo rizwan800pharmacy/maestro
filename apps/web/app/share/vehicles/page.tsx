@@ -9,7 +9,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import "../../maestro.css";
-import type { Vehicle } from "../../page";
+import type { Vehicle } from "../../HomeClient";
 export default function Shortlist() {
   const [cars, setCars] = useState<Vehicle[]>([]),
     [error, setError] = useState(""),

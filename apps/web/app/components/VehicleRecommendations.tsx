@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Sparkles } from 'lucide-react';
-import type { Vehicle } from '../page';
+import type { Vehicle } from '../HomeClient';
 import {useWebsiteLanguage} from './WebsiteLanguage';
 const KEY='maestro-vehicle-interests-v1';
 type Preference={enabled:boolean;views:{id:string;category:string;brand:string;at:number}[]};

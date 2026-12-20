@@ -1,0 +1,14 @@
+.promotion-settings { color: #26372c; }
+.promotion-settings h1, .promotion-settings h2, .promotion-settings h3 { color: #172c20; }
+.promotion-settings h1 { font-size: 30px; margin: 0 0 12px; }
+.promotion-settings h2 { font-size: 20px; margin: 0 0 12px; }
+.promotion-settings p { color: #526653; line-height: 1.6; margin: 10px 0; }
+.promotion-settings .inline-notice { background: #f8f2df; border: 1px solid #e7d5a4; border-radius: 8px; color: #5e4d22; padding: 14px 16px; margin: 20px 0; }
+.promotion-settings .cms-table-card { background: #fff; border: 1px solid #dfe7d9; border-radius: 9px; min-width: 0; overflow-wrap: anywhere; }
+.promotion-settings .mo-form label { font-size: 13px; color: #26372c; }
+.promotion-settings .mo-form input, .promotion-settings .mo-form select { font-size: 14px; color: #172c20; }
+.promotion-settings .button { display: inline-flex; justify-content: center; align-items: center; border: 1px solid #b99a59; border-radius: 5px; padding: 11px 16px; background: #c6a15b; color: #172c20; cursor: pointer; }
+.promotion-settings .button.secondary { background: #fff; }
+.promotion-settings .button:disabled { opacity: .55; cursor: not-allowed; }
+.promotion-settings .form-error { color: #a23d34; }
+@media (max-width: 750px) { .promotion-settings .mo-form { grid-template-columns: 1fr; padding: 16px 0; } }

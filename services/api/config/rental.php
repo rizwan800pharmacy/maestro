@@ -1,2 +1,2 @@
 <?php
-return ['public_url' => env('RENTAL_PUBLIC_URL', 'http://localhost:3200'), 'social_live' => (bool) env('MAESTRO_SOCIAL_LIVE', false), 'secure_otp' => (bool) env('MAESTRO_SECURE_OTP', false), 'hold_minutes' => max(1, (int) env('MAESTRO_HOLD_MINUTES', 60))];
+return ['turnstile'=>['enabled'=>(bool)env('MAESTRO_BOOKING_CAPTCHA_ENABLED',false),'site_key'=>env('MAESTRO_BOOKING_CAPTCHA_SITE_KEY',''),'secret_key'=>env('MAESTRO_BOOKING_CAPTCHA_SECRET_KEY','')], 'public_url' => env('RENTAL_PUBLIC_URL', 'http://localhost:3200'), 'social_live' => (bool) env('MAESTRO_SOCIAL_LIVE', false), 'secure_otp' => (bool) env('MAESTRO_SECURE_OTP', false), 'hold_minutes' => max(1, (int) env('MAESTRO_HOLD_MINUTES', 60))];

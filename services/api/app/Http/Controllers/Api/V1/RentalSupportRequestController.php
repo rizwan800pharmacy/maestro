@@ -17,9 +17,10 @@ class RentalSupportRequestController extends Controller {
   $attachments=$d['attachments']??[];unset($d['attachments'],$d['consent'],$d['website']);
   if(isset($d['notification_preferences']))foreach($d['notification_preferences'] as $key=>$value)$d['notification_preferences'][$key]=(bool)$value;
   if($d['type']!=='accident')unset($d['police_reference']);if(!in_array($d['type'],['service','breakdown'],true))unset($d['odometer']);if($d['type']!=='replacement')unset($d['replacement_reason']);
-  $d['consented_at']=now();$paths=[];
+  $d['consented_at']=now();$d['maestro_customer_account_id']=$r->attributes->get('maestro_customer_account_id');$paths=[];
   try {$record=DB::transaction(function()use($d,$attachments,&$paths){
    $record=RentalSupportRequest::create($d);
+   if($record->maestro_customer_account_id)DB::table('maestro_account_notifications')->insert(['public_id'=>(string)Str::ulid(),'maestro_customer_account_id'=>$record->maestro_customer_account_id,'type'=>'support_request','reference'=>$record->public_id,'status'=>'new','created_at'=>now(),'updated_at'=>now()]);
    foreach($attachments as $i=>$file){
     $path=$file->store('support-requests','rental_inspections');abort_unless($path,500,'Could not store attachment.');$paths[]=$path;
     $id=(string)Str::ulid();DB::table('rental_support_attachments')->insert(['public_id'=>$id,'rental_support_request_id'=>$record->id,'label'=>'Customer attachment '.($i+1),'path'=>$path,'mime'=>$file->getMimeType(),'size'=>$file->getSize(),'uploaded_by'=>null,'created_at'=>now(),'updated_at'=>now()]);
@@ -42,5 +43,5 @@ class RentalSupportRequestController extends Controller {
    return response()->json(['data'=>['linked_rental'=>$this->rentalSummary($rental)]]);
   });
  }
- public function status(Request $r,RentalSupportRequest $supportRequest){$d=$r->validate(['status'=>['required',Rule::in(['new','in_progress','resolved','closed'])]]);return DB::transaction(function()use($supportRequest,$d){$item=RentalSupportRequest::whereKey($supportRequest->id)->lockForUpdate()->firstOrFail();if(in_array($d['status'],['resolved','closed'],true)&&\App\Models\RentalReplacementProposal::where('rental_support_request_id',$item->id)->whereIn('status',['proposed','reserved','active'])->exists())throw \Illuminate\Validation\ValidationException::withMessages(['status'=>'Cancel the proposal or reservation, or record the replacement return, before closing this request.']);$item->update($d);return response()->json(['data'=>['reference'=>$item->public_id,'status'=>$item->status]]);});}
+ public function status(Request $r,RentalSupportRequest $supportRequest){$d=$r->validate(['status'=>['required',Rule::in(['new','in_progress','resolved','closed'])]]);return DB::transaction(function()use($supportRequest,$d){$item=RentalSupportRequest::whereKey($supportRequest->id)->lockForUpdate()->firstOrFail();if(in_array($d['status'],['resolved','closed'],true)&&\App\Models\RentalReplacementProposal::where('rental_support_request_id',$item->id)->whereIn('status',['proposed','reserved','active'])->exists())throw \Illuminate\Validation\ValidationException::withMessages(['status'=>'Cancel the proposal or reservation, or record the replacement return, before closing this request.']);$changed=$item->status!==$d['status'];$item->update($d);if($changed&&$item->maestro_customer_account_id)DB::table('maestro_account_notifications')->insert(['public_id'=>(string)Str::ulid(),'maestro_customer_account_id'=>$item->maestro_customer_account_id,'type'=>'support_request','reference'=>$item->public_id,'status'=>$item->status,'created_at'=>now(),'updated_at'=>now()]);return response()->json(['data'=>['reference'=>$item->public_id,'status'=>$item->status]]);});}
 }

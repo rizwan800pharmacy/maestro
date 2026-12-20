@@ -1,0 +1,25 @@
+.notification-settings { color: #26372c; }
+.notification-settings h1, .notification-settings h2, .notification-settings legend, .notification-settings summary { color: #172c20; }
+.notification-settings h1 { font-size: 30px; margin-bottom: 12px; }
+.notification-settings h2 { font-size: 21px; }
+.notification-settings p { color: #526653; line-height: 1.6; margin: 10px 0; }
+.notification-settings .inline-notice { background: #f8f2df; border: 1px solid #e7d5a4; border-radius: 8px; color: #5e4d22; padding: 14px 16px; margin: 20px 0; }
+.notification-settings .cms-table-card { background: #fff; border: 1px solid #dfe7d9; border-radius: 9px; }
+.notification-settings fieldset { border: 1px solid #dfe7d9; border-radius: 8px; padding: 16px; min-width: 0; }
+.notification-settings legend { padding: 0 6px; font-weight: 700; }
+.notification-settings label { color: #26372c; }
+.notification-settings input:not([type=checkbox]), .notification-settings select, .notification-settings textarea { border: 1px solid #ccd9c8; border-radius: 5px; background: #fff; color: #172c20; padding: 10px; max-width: 100%; }
+.notification-settings textarea { width: 100%; }
+.notification-settings .mo-form label { font-size: 13px; color: #26372c; }
+.notification-settings .mo-form input, .notification-settings .mo-form select { font-size: 14px; }
+.notification-settings button { cursor: pointer; }
+.notification-formatting { display: flex; flex-wrap: wrap; gap: 8px; }
+.notification-formatting button { border: 1px solid #ccd9c8; border-radius: 5px; background: #f8faf6; color: #243a2c; padding: 8px 12px; }
+.notification-email-preview { display: block; width: 100%; height: 520px; border: 1px solid #dfe7d9; border-radius: 8px; background: #eef1eb; }
+.notification-event-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.notification-event{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid #dfe7d9;border-radius:7px}.notification-event input{margin-top:4px;accent-color:#98753d}.notification-event span{display:grid;gap:4px}.notification-event small{color:#60705b;font-size:12px}
+.notification-settings .booking-email-deliveries { margin-top: 20px; padding: 24px; }
+.notification-settings .staff-routing{margin-top:20px;padding:24px}.staff-routing fieldset{margin:16px 0}.staff-routing-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}.staff-routing-fields label{display:grid;gap:8px}.staff-routing h3{margin:24px 0 12px;color:#172c20}@media(max-width:750px){.staff-routing-fields{grid-template-columns:1fr}}
+.booking-email-table { overflow-x: auto; margin-top: 16px; }
+.booking-email-table table { width: 100%; border-collapse: collapse; text-align: start; }
+.booking-email-table th, .booking-email-table td { padding: 10px; border-bottom: 1px solid #e4eadf; text-align: start; font-size: 13px; }
+@media (max-width: 750px) { .notification-settings { padding: 22px 16px; } .notification-settings .mo-form { grid-template-columns: 1fr; padding: 16px 0; } }

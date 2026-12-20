@@ -8,6 +8,9 @@ services:
       QUEUE_CONNECTION: database
       MAESTRO_SOCIAL_LIVE: "true"
       MAESTRO_SECURE_OTP: "true"
+      MAESTRO_BOOKING_CAPTCHA_ENABLED: ${MAESTRO_BOOKING_CAPTCHA_ENABLED:-false}
+      MAESTRO_BOOKING_CAPTCHA_SITE_KEY: ${MAESTRO_BOOKING_CAPTCHA_SITE_KEY:-}
+      MAESTRO_BOOKING_CAPTCHA_SECRET_KEY: ${MAESTRO_BOOKING_CAPTCHA_SECRET_KEY:-}
       OLLAMA_BASE_URL: http://host.docker.internal:${OLLAMA_HOST_PORT:-32768}
       OLLAMA_MODEL: qwen2.5:1.5b
       OLLAMA_TIMEOUT: "120"
@@ -27,7 +30,7 @@ services:
       start_period: 30s
     restart: unless-stopped
   web:
-    build: {context: ., target: production, args: {NEXT_PUBLIC_SUPPORT_URL: /support/inbox}}
+    build: {context: ., target: production, args: {NEXT_PUBLIC_SUPPORT_URL: /support/inbox, NEXT_PUBLIC_SITE_URL: https://maestroren.omniservex.com}}
     environment:
       CMS_API_URL: http://api-nginx
       NEXT_PUBLIC_SITE_URL: https://maestroren.omniservex.com

@@ -16,10 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->statefulApi();
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/login');
         $middleware->api(prepend: [\App\Http\Middleware\RestrictMaestroCustomerTokens::class]);
         $middleware->alias(['organization.permission' => RequireOrganizationPermission::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->shouldRenderJsonWhen(fn (Request $request, Throwable $exception) => $request->is('api/*') || $request->expectsJson());
         $exceptions->render(function (QueryException $exception, Request $request) {
             if ($request->is('api/*') && $exception->getCode() === '23P01' && str_contains($exception->getMessage(), 'rental_season_no_overlap')) {
                 return response()->json(['message' => 'Seasonal dates overlap an existing active rate.', 'errors' => ['start_date' => ['Seasonal dates overlap an existing active rate.']]], 422);

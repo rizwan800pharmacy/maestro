@@ -10,7 +10,8 @@ export function pageMetadata(title: string, description: string, path: string): 
     title,
     description,
     alternates: { canonical: path },
-    openGraph: { title, description, url: path },
+    openGraph: { type: 'website', siteName: 'Maestro Rent a Car', title, description, url: path, images: [{url:'/assets/maestro/lamborghini.jpg',alt:'Maestro Rent a Car'}] },
+    twitter: { card: 'summary_large_image', title, description, images: ['/assets/maestro/lamborghini.jpg'] },
   };
 }
 

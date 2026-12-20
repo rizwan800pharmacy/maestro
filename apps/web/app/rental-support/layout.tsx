@@ -1,3 +1,3 @@
-import type {Metadata} from 'next';
-export const metadata:Metadata={title:'Rental Support | Maestro Rent a Car',description:'Find contact options and request help with a rental, breakdown, maintenance, accident or replacement vehicle.'};
+import {pageMetadata} from '../lib/seo';
+export const metadata=pageMetadata('Rental support and roadside assistance','Contact Maestro about a rental, maintenance issue, accident or replacement vehicle.','/rental-support');
 export default function Layout({children}:{children:React.ReactNode}){return children}

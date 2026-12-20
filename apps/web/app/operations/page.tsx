@@ -3,6 +3,9 @@ import BackofficeNav from "../components/BackofficeNav";
 import { useRentalLocations } from "../components/useRentalLocations";
 import CustomerDocuments from "./CustomerDocuments";
 import CustomerAccounts from "./CustomerAccounts";
+import AccountDocumentReview from "./AccountDocumentReview";
+import RentalPayments from "./RentalPayments";
+import PaymentMethodSettings from "./PaymentMethodSettings";
 import {PhoneInput} from "../components/FormControls";
 import VehicleMediaEditor from "./VehicleMediaEditor";
 import VehicleMaintenance from "./VehicleMaintenance";
@@ -62,6 +65,7 @@ type Customer = {
   type: string;
   nationality: string;
   verification_status: string;
+  testing?: boolean;
   license_number: string;
   license_expires_at: string;
 };
@@ -85,6 +89,8 @@ type Rental = {
   total_amount: string;
   deposit: string;
   payment_status: string;
+  website_account_id?: string | null;
+  account_document_status?: {driving_licence:string;identity:string;visa:string} | null;
 };
 type Data = {
   vehicles: Vehicle[];
@@ -116,6 +122,9 @@ export default function Operations() {
   const [reviewing,setReviewing] = useState<Rental|null>(null);
   const [returnDamage,setReturnDamage] = useState(false);
   const [photoRental,setPhotoRental] = useState<Rental|null>(null);
+  const [documentRental,setDocumentRental] = useState<Rental|null>(null);
+  const [paymentRental,setPaymentRental] = useState<Rental|null>(null);
+  const [paymentSettings,setPaymentSettings] = useState(false);
   const [mediaBusy, setMediaBusy] = useState(false);
   const [holdMinutes, setHoldMinutes] = useState(60);
   useEffect(() => {
@@ -255,6 +264,12 @@ export default function Operations() {
     } finally {
       setBusy(false);
     }
+  }
+  async function sendConfirmation(b: Rental) {
+    setBusy(true);setError("");setNotice("");
+    try { await api(`rental/admin/rentals/${b.public_id}/confirmation-email`, "POST", {});setNotice(`Confirmation email for ${b.reference} is queued. Check delivery history for its status.`); }
+    catch (e) { setError(e instanceof Error ? e.message : "Could not queue confirmation email."); }
+    finally { setBusy(false); }
   }
   async function saveHoldSettings() {
     setBusy(true);
@@ -739,8 +754,12 @@ export default function Operations() {
                     <tr key={b.public_id}>
                       <td>
                         <b>{b.reference}</b>
+                        {b.customer.testing && <small style={{color:'#8a611b'}}>Testing-mode booking</small>}
                         <span>{b.customer.name}</span>
                         <small>{b.customer.phone}</small>
+                        {b.customer.verification_status !== 'verified' || !b.customer.license_number || !b.customer.license_expires_at || b.customer.license_expires_at.slice(0,10) < b.return_date.slice(0,10) ? <small style={{color:'#a7351b'}}>Customer or licence needs verification before handover</small> : <small>Customer and licence verified for these dates</small>}
+                        <button type="button" className="mo-inline-link" onClick={()=>{setEditCustomer(b.customer);setModal('customer');}}>Review rental customer</button>
+                        {b.account_document_status && <><small style={{color: b.account_document_status.driving_licence==='approved' && b.account_document_status.identity==='approved' ? '#355a22' : '#a7351b'}}>Account uploads · Licence: {b.account_document_status.driving_licence} · ID/passport: {b.account_document_status.identity} · Visa: {b.account_document_status.visa} (if applicable)</small><button type="button" className="mo-inline-link" onClick={()=>setDocumentRental(b)}>Review account documents</button></>}
                       </td>
                       <td>
                         <b>{b.vehicle.name}</b>
@@ -761,6 +780,7 @@ export default function Operations() {
                         <b>AED {cash(b.total_amount)}</b>
                         <span>Deposit {cash(b.deposit)}</span>
                         <small>{b.payment_status.replaceAll("_", " ")}</small>
+                        <button type="button" className="mo-inline-link" onClick={()=>setPaymentRental(b)}>Manage payments</button>
                       </td>
                       <td>
                         <span className="mo-source">{b.source}</span>
@@ -791,6 +811,7 @@ export default function Operations() {
                               Check out
                             </button>
                           )}
+                          {['confirmed','active'].includes(b.status) && <button disabled={busy} onClick={()=>void sendConfirmation(b)}>Queue confirmation email</button>}
                           {b.status === "active" && (
                             <button
                               disabled={busy}
@@ -909,6 +930,9 @@ export default function Operations() {
         </div>
       </section>
       {photoRental && session && <div className="mo-modal-backdrop"><section className="mo-modal" role="dialog" aria-modal="true" aria-labelledby="photo-title"><header><h2 id="photo-title">Inspection photos · {photoRental.reference}</h2><button type="button" aria-label="Close" onClick={()=>setPhotoRental(null)}><X/></button></header><ReturnPhotos rentalId={photoRental.public_id} token={session.token} organizationId={session.organization.id}/></section></div>}
+      {paymentRental && session && <div className="mo-modal-backdrop"><section className="mo-modal" role="dialog" aria-modal="true" aria-labelledby="payment-title"><header><h2 id="payment-title">Payments · {paymentRental.reference}</h2><button type="button" aria-label="Close" onClick={()=>setPaymentRental(null)}><X/></button></header><RentalPayments rentalId={paymentRental.public_id} reference={paymentRental.reference} session={session}/><button type="button" className="mo-inline-link" onClick={()=>setPaymentSettings(true)}>Configure payment methods</button></section></div>}
+      {paymentSettings && session && <div className="mo-modal-backdrop"><section className="mo-modal" role="dialog" aria-modal="true" aria-labelledby="methods-title"><header><h2 id="methods-title">Payment methods</h2><button type="button" aria-label="Close" onClick={()=>{setPaymentSettings(false);setPaymentRental(null);}}><X/></button></header><PaymentMethodSettings session={session}/></section></div>}
+      {documentRental?.website_account_id && session && <div className="mo-modal-backdrop"><section className="mo-modal" role="dialog" aria-modal="true" aria-labelledby="account-document-title"><header><h2 id="account-document-title">Account documents · {documentRental.reference}</h2><button type="button" aria-label="Close" onClick={()=>{setDocumentRental(null);void refresh();}}><X/></button></header><AccountDocumentReview accountId={documentRental.website_account_id} token={session.token} organizationId={session.organization.id}/></section></div>}
       {reviewing && <div className="mo-modal-backdrop"><section className="mo-modal" role="dialog" aria-modal="true" aria-labelledby="review-title"><header><h2 id="review-title">Review location · {reviewing.reference}</h2><button type="button" aria-label="Close" onClick={()=>setReviewing(null)}><X/></button></header><form className="mo-form" onSubmit={resolveReview}><p className="wide mo-helper">Vehicle location: {reviewing.vehicle.branch}. Requested pick-up: {reviewing.pickup_location}. Arrange any necessary transfer or customer changes, then record what was agreed.</p><label className="wide">Resolution notes<textarea required minLength={5} maxLength={1000} name="notes" rows={4}/></label>{error&&<p className="m-error wide" role="alert">{error}</p>}<button className="m-btn wide" disabled={busy}>Mark reviewed</button></form></section></div>}
       {returning && <div className="mo-modal-backdrop"><section className="mo-modal" role="dialog" aria-modal="true" aria-labelledby="return-title"><header><div><p className="m-eyebrow">VEHICLE RETURN</p><h2 id="return-title">Record return · {returning.reference}</h2></div><button type="button" aria-label="Close" onClick={()=>setReturning(null)}><X/></button></header><form className="mo-form" onSubmit={recordReturn}><p className="wide mo-helper">Record the actual branch, mileage and condition. If the vehicle is not ready to rent, it will be taken out of service and affected bookings must be reviewed.</p><label>Actual return branch<select required name="actual_return_branch_id" defaultValue=""><option value="" disabled>Select a branch</option>{rentalLocations.map(location=><option key={location.public_id} value={location.public_id}>{location.name}</option>)}</select></label><label>Odometer (km)<input required name="odometer" type="number" min={returning.vehicle.odometer} step="1" defaultValue={returning.vehicle.odometer}/></label><label>Fuel or charge level (%)<input name="fuel_percent" type="number" min="0" max="100" step="1" required placeholder="0–100"/></label><label>Ready for rental?<select name="safe_to_rent" required defaultValue=""><option value="" disabled>Select condition</option><option value="yes">Yes</option><option value="no">No — take out of service</option></select></label><label>Damage reported?<select value={returnDamage?"yes":"no"} onChange={e=>setReturnDamage(e.target.value==="yes")}><option value="no">No</option><option value="yes">Yes</option></select></label>{returnDamage&&<label className="wide">Damage details<textarea name="damage_details" required maxLength={2000} rows={3}/></label>}<label className="wide">Return notes (optional)<textarea name="notes" maxLength={2000} rows={3}/></label>{error&&<p className="m-error wide" role="alert">{error}</p>}<button className="m-btn wide" disabled={busy}>Record return</button></form></section></div>}
       {modal && (
@@ -1252,8 +1276,7 @@ export default function Operations() {
                   </label>
                   <p className="wide mo-helper">
                     Availability and prices are validated by the backend. A new
-                    rental starts as a request. Verified customer documents are
-                    required before confirmation.
+                    rental starts as a request. Verify customer documents and the driving licence before vehicle handover. A booking can be confirmed while documents are pending.
                   </p>
                 </>
               )}

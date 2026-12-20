@@ -275,6 +275,14 @@ Route::prefix('v1/maestro-customer-auth')->group(function () {
  Route::post('/verify',[\App\Http\Controllers\Api\V1\MaestroCustomerAuthController::class,'verify'])->middleware('throttle:10,1');
  Route::get('/me',[\App\Http\Controllers\Api\V1\MaestroCustomerAuthController::class,'me'])->middleware('auth:sanctum');
  Route::patch('/me',[\App\Http\Controllers\Api\V1\MaestroCustomerAuthController::class,'updateProfile'])->middleware('auth:sanctum');
+ Route::get('/bookings',[\App\Http\Controllers\Api\V1\MaestroCustomerAuthController::class,'bookings'])->middleware('auth:sanctum');
+ Route::post('/bookings',[\App\Http\Controllers\Api\V1\MaestroCustomerAuthController::class,'createBooking'])->middleware(['auth:sanctum','throttle:10,1']);
+ Route::get('/support-requests',[\App\Http\Controllers\Api\V1\MaestroCustomerAuthController::class,'supportRequests'])->middleware('auth:sanctum');
+ Route::post('/support-requests',[\App\Http\Controllers\Api\V1\MaestroCustomerAuthController::class,'createSupportRequest'])->middleware(['auth:sanctum','throttle:5,1']);
+ Route::get('/enquiries',[\App\Http\Controllers\Api\V1\MaestroCustomerAuthController::class,'enquiries'])->middleware('auth:sanctum');
+ Route::post('/enquiries',[\App\Http\Controllers\Api\V1\MaestroCustomerAuthController::class,'createEnquiry'])->middleware(['auth:sanctum','throttle:5,1']);
+ Route::get('/notifications',[\App\Http\Controllers\Api\V1\MaestroCustomerAuthController::class,'notifications'])->middleware('auth:sanctum');
+ Route::patch('/notifications/{notification}/read',[\App\Http\Controllers\Api\V1\MaestroCustomerAuthController::class,'readNotification'])->middleware('auth:sanctum');
  Route::put('/language',[\App\Http\Controllers\Api\V1\MaestroCustomerAuthController::class,'updateLanguage'])->middleware('auth:sanctum');
  Route::get('/documents',[\App\Http\Controllers\Api\V1\MaestroCustomerAuthController::class,'documents'])->middleware('auth:sanctum');
  Route::post('/documents',[\App\Http\Controllers\Api\V1\MaestroCustomerAuthController::class,'uploadDocument'])->middleware(['auth:sanctum','throttle:10,1']);
@@ -292,6 +300,10 @@ Route::middleware(['auth:sanctum','organization.permission:notifications.manage'
  Route::get('/providers', [\App\Http\Controllers\Api\V1\MaestroNotificationProviderController::class,'index'])->middleware('organization.permission:platform.settings.manage');
  Route::put('/providers/{channel}', [\App\Http\Controllers\Api\V1\MaestroNotificationProviderController::class,'update'])->middleware('organization.permission:platform.settings.manage');
  Route::get('/auth-settings', [\App\Http\Controllers\Api\V1\MaestroNotificationController::class,'authSettings']);
+ Route::get('/booking-deliveries', [\App\Http\Controllers\Api\V1\MaestroNotificationController::class,'bookingDeliveries']);
+ Route::get('/staff-routing', [\App\Http\Controllers\Api\V1\MaestroStaffNotificationController::class,'index']);
+ Route::put('/staff-routing', [\App\Http\Controllers\Api\V1\MaestroStaffNotificationController::class,'update'])->middleware('organization.permission:platform.settings.manage');
+ Route::get('/staff-deliveries', [\App\Http\Controllers\Api\V1\MaestroStaffNotificationController::class,'deliveries']);
  Route::put('/auth-settings', [\App\Http\Controllers\Api\V1\MaestroNotificationController::class,'updateAuthSettings']);
  Route::get('/', [\App\Http\Controllers\Api\V1\MaestroNotificationController::class,'index']);
  Route::put('/', [\App\Http\Controllers\Api\V1\MaestroNotificationController::class,'update']);
@@ -300,7 +312,9 @@ Route::middleware(['auth:sanctum','organization.permission:notifications.manage'
 Route::prefix('v1/rental')->group(function () {
  $c = \App\Http\Controllers\Api\V1\RentalController::class;
  Route::get('/vehicles', [$c,'vehicles']);
+ Route::get('/offers', [$c,'offers']);
  Route::get('/locations', [$c,'locations']);
+ Route::get('/booking-verification', fn()=>response()->json(['data'=>app(\App\Services\BookingHumanVerification::class)->publicSettings()]))->middleware('throttle:120,1');
  Route::get('/vehicles/{vehicle}', [$c,'show']);
  Route::post('/requests', [$c,'requestRental'])->middleware('throttle:10,1');
  Route::post('/service-requests', [\App\Http\Controllers\Api\V1\RentalSupportRequestController::class,'store'])->middleware('throttle:5,1');
@@ -323,11 +337,19 @@ Route::prefix('v1/rental')->group(function () {
   Route::put('/promotions/{promotion}',[\App\Http\Controllers\Api\V1\RentalPromotionController::class,'edit'])->middleware('organization.permission:platform.settings.manage');
   Route::patch('/promotions/{promotion}',[\App\Http\Controllers\Api\V1\RentalPromotionController::class,'update'])->middleware('organization.permission:platform.settings.manage');
   Route::get('/dashboard',[$c,'dashboard']);
+  Route::get('/payment-methods',[\App\Http\Controllers\Api\V1\RentalPaymentController::class,'settingsIndex']);
+  Route::put('/payment-methods',[\App\Http\Controllers\Api\V1\RentalPaymentController::class,'settingsUpdate'])->middleware(['organization.permission:platform.settings.manage','organization.permission:finance.manage']);
+  Route::get('/rentals/{rental}/payment-requests',[\App\Http\Controllers\Api\V1\RentalPaymentController::class,'index']);
+  Route::post('/rentals/{rental}/payment-requests',[\App\Http\Controllers\Api\V1\RentalPaymentController::class,'store'])->middleware('organization.permission:finance.manage');
+  Route::patch('/rentals/{rental}/payment-requests/{payment}',[\App\Http\Controllers\Api\V1\RentalPaymentController::class,'update'])->middleware('organization.permission:finance.manage');
+  Route::post('/rentals/{rental}/payment-requests/{payment}/email',[\App\Http\Controllers\Api\V1\RentalPaymentController::class,'sendEmail'])->middleware(['organization.permission:finance.manage','throttle:5,1']);
   Route::get('/customer-accounts',[$c,'customerAccounts']);
   Route::get('/customer-accounts/{account}/documents',[\App\Http\Controllers\Api\V1\MaestroAccountDocumentReviewController::class,'index']);
   Route::get('/customer-accounts/{account}/documents/{document}',[\App\Http\Controllers\Api\V1\MaestroAccountDocumentReviewController::class,'download']);
   Route::patch('/customer-accounts/{account}/documents/{document}',[\App\Http\Controllers\Api\V1\MaestroAccountDocumentReviewController::class,'review']);
   Route::get('/locations',[$c,'adminLocations']);
+  Route::get('/delivery-fees',[\App\Http\Controllers\Api\V1\RentalDeliveryFeeController::class,'index']);
+  Route::put('/delivery-fees',[\App\Http\Controllers\Api\V1\RentalDeliveryFeeController::class,'update'])->middleware('organization.permission:platform.settings.manage');
   Route::get('/location-fees',[\App\Http\Controllers\Api\V1\RentalLocationFeeController::class,'index']);
   Route::post('/location-fees',[\App\Http\Controllers\Api\V1\RentalLocationFeeController::class,'store'])->middleware('organization.permission:platform.settings.manage');
   Route::patch('/location-fees/{locationFee}',[\App\Http\Controllers\Api\V1\RentalLocationFeeController::class,'update'])->middleware('organization.permission:platform.settings.manage');
@@ -368,6 +390,7 @@ Route::prefix('v1/rental')->group(function () {
   Route::post('/customers/{customer}/documents',[\App\Http\Controllers\Api\V1\RentalDocumentController::class,'store']);
   Route::get('/customers/{customer}/documents/{document}',[\App\Http\Controllers\Api\V1\RentalDocumentController::class,'download']);
   Route::patch('/rentals/{rental}',[$c,'updateStatus']);
+  Route::post('/rentals/{rental}/confirmation-email',[$c,'sendConfirmationEmail'])->middleware('throttle:10,1');
   Route::post('/rentals/{rental}/return',[$c,'recordReturn']);
   Route::get('/rentals/{rental}/return-photos',[\App\Http\Controllers\Api\V1\RentalReturnPhotoController::class,'index']);
   Route::post('/rentals/{rental}/return-photos',[\App\Http\Controllers\Api\V1\RentalReturnPhotoController::class,'store'])->middleware('throttle:30,1');

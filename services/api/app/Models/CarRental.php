@@ -7,6 +7,7 @@ class CarRental extends Model {
  protected static function booted(): void { static::creating(fn($model) => $model->public_id ??= (string) Str::ulid()); }
  public function getRouteKeyName(): string { return 'public_id'; }
  public function vehicle() { return $this->belongsTo(RentalVehicle::class, 'rental_vehicle_id'); } public function customer() { return $this->belongsTo(RentalCustomer::class, 'rental_customer_id'); }
+ public function account() { return $this->belongsTo(MaestroCustomerAccount::class, 'maestro_customer_account_id'); }
  public function returnBranch() { return $this->belongsTo(RentalLocation::class, 'return_branch_id'); }
  public function actualReturnBranch() { return $this->belongsTo(RentalLocation::class, 'actual_return_branch_id'); }
 }

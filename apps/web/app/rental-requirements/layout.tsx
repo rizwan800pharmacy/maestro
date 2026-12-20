@@ -1,3 +1,3 @@
-import type {Metadata} from 'next';
-export const metadata:Metadata={title:'Rental Requirements | Maestro Rent a Car',description:'Learn about the documents and eligibility information needed to rent a car with Maestro in the UAE.'};
+import {pageMetadata} from '../lib/seo';
+export const metadata=pageMetadata('Car rental requirements in the UAE','Learn which driving licence, identification and other documents may be needed to rent a car in the UAE.','/rental-requirements');
 export default function Layout({children}:{children:React.ReactNode}){return children}

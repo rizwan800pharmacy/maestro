@@ -7,7 +7,7 @@ class MaestroHomepageDesignTest extends TestCase {
  use RefreshDatabase;
  public function test_design_switch_requires_staff_permission_and_persists_only_valid_choices():void {
   $public='/api/v1/public/homepage-design';$admin='/api/v1/admin/homepage-design';
-  $this->getJson($public)->assertOk()->assertJsonPath('data.design','classic');$this->putJson($admin,['design'=>'cinematic'])->assertUnauthorized();
+  $this->getJson($public)->assertOk()->assertJsonPath('data.design','cinematic');$this->putJson($admin,['design'=>'cinematic'])->assertUnauthorized();
   $u=User::factory()->create();$o=Organization::create(['name'=>'Maestro','type'=>'platform','status'=>'active']);$o->memberships()->create(['user_id'=>$u->id,'role_key'=>'platform_admin','status'=>'active']);$h=['Authorization'=>'Bearer '.$u->createToken('test')->plainTextToken,'X-Organization-ID'=>$o->public_id];
   $this->putJson($admin,['design'=>'unknown'],$h)->assertUnprocessable();$this->putJson($admin,['design'=>'cinematic'],$h)->assertOk()->assertJsonPath('data.design','cinematic');$this->getJson($public)->assertOk()->assertJsonPath('data.design','cinematic');$this->putJson($admin,['design'=>'classic'],$h)->assertOk()->assertJsonPath('data.design','classic');
  }

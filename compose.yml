@@ -26,6 +26,9 @@ services:
       DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD}
       RENTAL_PUBLIC_URL: http://localhost:3200
       MAESTRO_HOLD_MINUTES: ${MAESTRO_HOLD_MINUTES:-60}
+      MAESTRO_BOOKING_CAPTCHA_ENABLED: ${MAESTRO_BOOKING_CAPTCHA_ENABLED:-false}
+      MAESTRO_BOOKING_CAPTCHA_SITE_KEY: ${MAESTRO_BOOKING_CAPTCHA_SITE_KEY:-}
+      MAESTRO_BOOKING_CAPTCHA_SECRET_KEY: ${MAESTRO_BOOKING_CAPTCHA_SECRET_KEY:-}
     ports: ["127.0.0.1:8200:8000"]
     volumes: ["rental_media:/var/www/api/storage/app/public", "rental_inspections:/var/www/api/storage/app/inspection-private"]
     depends_on:
@@ -42,6 +45,14 @@ services:
       context: ./services/api
       target: development
     command: sh -c 'while true; do php artisan maestro:expire-rental-holds; sleep 30; done'
+    environment:
+      <<: *api-env
+    depends_on:
+      api: {condition: service_healthy}
+  booking-email-worker:
+    restart: unless-stopped
+    image: maestro-demo-api:latest
+    command: php artisan queue:work database --queue=maestro-emails --sleep=3 --tries=1 --timeout=60
     environment:
       <<: *api-env
     depends_on:

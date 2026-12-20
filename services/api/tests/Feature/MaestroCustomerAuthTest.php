@@ -9,7 +9,7 @@ class MaestroCustomerAuthTest extends TestCase {
  public function test_real_email_otp_uses_configured_mailer_without_exposing_code():void {
   \App\Models\MaestroNotificationProvider::create(['channel'=>'email','driver'=>'smtp','settings'=>['host'=>'smtp.example.test','port'=>587,'encryption'=>'tls','username'=>'mailer','from_address'=>'info@example.test','from_name'=>'Maestro'],'secret'=>'test-password']);
   PlatformSetting::updateOrCreate(['group'=>'maestro_notifications','key'=>'configuration'],['value'=>['channels'=>['email'=>true],'types'=>['verification_code'=>true],'templates'=>[['type'=>'verification_code','channel'=>'email','locale'=>'en','subject'=>'Verification','body'=>'Your code is {{code}}']]]]);
-  $body=null;$mailer=\Mockery::mock(\Illuminate\Mail\Mailer::class);$mailer->shouldReceive('raw')->once()->andReturnUsing(function($content,$callback)use(&$body){$body=$content;});\Illuminate\Support\Facades\Mail::shouldReceive('build')->once()->andReturn($mailer);
+  $body=null;$mailer=\Mockery::mock(\Illuminate\Mail\Mailer::class);$mailer->shouldReceive('send')->once()->andReturnUsing(function($views,$data,$callback)use(&$body){$body=$data['body'];});\Illuminate\Support\Facades\Mail::shouldReceive('build')->once()->andReturn($mailer);
   $r=$this->postJson('/api/v1/maestro-customer-auth/request',$this->payload())->assertCreated()->assertJsonMissingPath('data.testing_code')->assertJsonPath('data.testing_mode',false);
   preg_match('/[0-9]{6}/',$body,$match);$this->assertNotEmpty($match[0]??null);$this->postJson('/api/v1/maestro-customer-auth/verify',['challenge_id'=>$r->json('data.challenge_id'),'code'=>$match[0]])->assertOk()->assertJsonPath('data.testing_mode',false);$this->assertDatabaseHas('maestro_customer_accounts',['identifier'=>'guest@example.test','testing'=>false]);
  }
@@ -95,7 +95,7 @@ class MaestroCustomerAuthTest extends TestCase {
  public function test_arabic_verification_uses_arabic_template():void {
   \App\Models\MaestroNotificationProvider::create(['channel'=>'email','driver'=>'smtp','settings'=>['host'=>'smtp.example.test','port'=>587,'encryption'=>'tls','from_address'=>'info@example.test','from_name'=>'Maestro'],'secret'=>'test-password']);
   PlatformSetting::updateOrCreate(['group'=>'maestro_notifications','key'=>'configuration'],['value'=>['channels'=>['email'=>true],'types'=>['verification_code'=>true],'templates'=>[['type'=>'verification_code','channel'=>'email','locale'=>'en','body'=>'English {{code}}'],['type'=>'verification_code','channel'=>'email','locale'=>'ar','body'=>'Arabic {{code}}']]]]);
-  $body=null;$mailer=\Mockery::mock(\Illuminate\Mail\Mailer::class);$mailer->shouldReceive('raw')->once()->andReturnUsing(function($content,$callback)use(&$body){$body=$content;});\Illuminate\Support\Facades\Mail::shouldReceive('build')->once()->andReturn($mailer);
+  $body=null;$mailer=\Mockery::mock(\Illuminate\Mail\Mailer::class);$mailer->shouldReceive('send')->once()->andReturnUsing(function($views,$data,$callback)use(&$body){$body=$data['body'];});\Illuminate\Support\Facades\Mail::shouldReceive('build')->once()->andReturn($mailer);
   $this->postJson('/api/v1/maestro-customer-auth/request',[...$this->payload(),'locale'=>'ar'])->assertCreated();$this->assertStringStartsWith('Arabic ',$body);
  }
  public function test_testing_mode_flag_requires_permission():void {

@@ -23,3 +23,12 @@ output/
 *.mobileprovision
 *.sqlite*
 *.log
+
+# Never commit private material or local data backups
+**/*.pem
+**/*.key
+**/*.db
+**/*backup*.tar.gz
+**/*backup*.sql
+**/storage_backup_*/
+*.tsbuildinfo

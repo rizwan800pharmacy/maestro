@@ -1,3 +1,3 @@
-import type {Metadata} from 'next';
-export const metadata:Metadata={title:'Maestro Rent a Car | Dubai and Abu Dhabi',description:'Explore Maestro Rent a Car services and contact our team in the UAE.'};
+import {pageMetadata} from '../lib/seo';
+export const metadata=pageMetadata('Car rental locations in Dubai and Abu Dhabi','Find Maestro Rent a Car locations and contact our team about vehicle rental in Dubai and Abu Dhabi.','/locations');
 export default function Layout({children}:{children:React.ReactNode}){return children}

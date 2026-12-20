@@ -7,10 +7,9 @@ import FeaturedVehicle from './FeaturedVehicle';
 import CustomerAccount from './CustomerAccount';
 import {useWebsiteLanguage,WebsiteLanguageSwitch} from './WebsiteLanguage';
 import {useRentalLocations} from './useRentalLocations';
-import SocialProfiles from './SocialProfiles';
-import AppDownloadLinks from './AppDownloadLinks';
+import CinematicFooter from './CinematicFooter';
 import MaestroWhatsAppLink from './MaestroWhatsAppLink';
-import type {Vehicle} from '../page';
+import type {Vehicle} from '../HomeClient';
 import './cinematic-home.css';
 type Sections=Record<'hero'|'search'|'brands'|'fleet'|'collections'|'experience'|'process'|'monthly'|'locations'|'reviews'|'faq',boolean>;
 export default function CinematicHome({sections,cars,loading,error,from,until,setFrom,setUntil,openVehicle}:{sections:Sections;cars:Vehicle[];loading:boolean;error:string;from:string;until:string;setFrom:(s:string)=>void;setUntil:(s:string)=>void;openVehicle:(v:Vehicle)=>void}){
@@ -31,11 +30,6 @@ export default function CinematicHome({sections,cars,loading,error,from,until,se
 
    {(sections.process||sections.monthly||sections.locations||sections.faq||sections.reviews)&&<section className="cin-journey cin-reveal"><div><span className="cin-overline">MAESTRO RENT A CAR</span><h2>{ar?<>رحلتك القادمة<br/><em>تبدأ هنا.</em></>:<>Your next journey<br/><em>starts here.</em></>}</h2><p>{ar?'تواصل مع فريقنا لنساعدك في التخطيط لرحلتك.':'Tell us where you want to go. We’ll help you find the right car.'}</p><div className="cin-journey-actions"><Link href="/cars" className="cin-gold-btn">{ar?'استكشف السيارات':'Explore the fleet'} <span><ArrowUpRight size={18}/></span></Link><MaestroWhatsAppLink className="cin-quiet-link">{ar?'تحدث معنا':'Chat with our team'} <ArrowRight size={16}/></MaestroWhatsAppLink></div></div></section>}
   </main>
-  <footer className="cin-footer cin-reveal"><div className="cin-footer-inner">
-   <div className="cin-footer-column"><h3>{ar?'استكشف':'Explore'}</h3><div className="cin-footer-links">{[['/cars',ar?'سياراتنا':'Our cars'],['/services',ar?'الخدمات':'Services'],['/offers',ar?'العروض':'Offers'],['/blog',ar?'المدونة':'Blog'],['/gallery',ar?'المعرض':'Gallery'],['/about',ar?'عن مايسترو':'About Maestro'],['/faq',ar?'الأسئلة الشائعة':'FAQs'],['/terms',ar?'الشروط والأحكام':'Terms & conditions']].map(([href,label])=><Link key={href} href={href}>{label}</Link>)}</div></div>
-   <div className="cin-footer-column cin-footer-visit"><h3>{ar?'زرنا':'Visit us'}</h3><div><strong>{ar?'دبي':'Dubai'}</strong><p>{ar?'مبنى لامسي ريزيدنس، محل 11، عود ميثاء، دبي':'Lamcy Residence Building, Shop 11, Oud Metha, Dubai'}</p></div><div><strong>{ar?'أبوظبي':'Abu Dhabi'}</strong><p>{ar?'شارع السلام، أبوظبي، الإمارات العربية المتحدة':'Al Salam Street, Abu Dhabi, United Arab Emirates'}</p></div><Link href="/locations" className="cin-footer-more">{ar?'عرض الفروع':'Explore our locations'} <ArrowUpRight size={14}/></Link></div>
-   <div className="cin-footer-column cin-footer-contact"><h3>{ar?'تواصل معنا':'Get in touch'}</h3><a href="mailto:info@maestrorentcar.com">info@maestrorentcar.com</a><a href="tel:+97142666277" dir="ltr">+971 4 266 6277</a><Link href="/rental-support">{ar?'دعم الإيجار':'Rental support'}</Link><SocialProfiles showUnconfigured/></div>
-   <div className="cin-footer-column cin-footer-download"><AppDownloadLinks ar={ar}/><p>{ar?'رحلتك القادمة في متناول يدك.':'Your next journey, close at hand.'}</p></div>
-  </div><div className="cin-footer-brand"><Link href="/" aria-label="Maestro Rent a Car — home"><img src="/assets/maestro/logo.png" alt="Maestro Rent a Car"/></Link><p>{ar?'رحلتك تبدأ من هنا':'YOUR NEXT GREAT DRIVE'}</p></div><div className="cin-footer-bottom"><span>© {new Date().getFullYear()} Maestro Rent a Car</span><div><Link href="/privacy">{ar?'الخصوصية':'Privacy'}</Link><Link href="/terms">{ar?'الشروط':'Terms'}</Link><a href="#top" onClick={e=>{e.preventDefault();window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}}>{ar?'العودة للأعلى':'Back to top'} ↑</a></div></div></footer>
+  <CinematicFooter/>
  </div>;
 }

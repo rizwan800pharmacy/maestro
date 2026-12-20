@@ -113,3 +113,9 @@
 .cin-spotlight-media img{z-index:0}
 .cin-spotlight-media img.previous{z-index:1;opacity:1;transform:scale(1)}
 .cin-spotlight-media img.active{z-index:2}
+/* Cinematic shared layout for interior customer pages. */
+.maestro-site.cinematic-inner:not(:has(.cin-hero)) .cin-header{position:fixed;top:20px;inset-inline:max(22px,calc((100vw - 1280px)/2));margin:0}
+.cinematic-inner .m-info-hero{padding-top:165px;background-image:linear-gradient(90deg,#061f17ed,#06251d80),url('/assets/maestro/patrol.jpg');background-size:cover;background-position:center}
+.cinematic-inner .m-info-hero-hidden{padding-top:0}
+.cinematic-inner main:has(.m-info-hero-hidden){padding-top:105px}
+@media(max-width:850px){.maestro-site.cinematic-inner:not(:has(.cin-hero)) .cin-header{top:12px;inset-inline:14px}.cinematic-inner .m-info-hero{padding-top:135px}.cinematic-inner main:has(.m-info-hero-hidden){padding-top:85px}}

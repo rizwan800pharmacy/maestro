@@ -1,1 +1,10 @@
 .backoffice-nav{position:sticky;top:0;height:100vh;overflow:auto;background:#1b231e;color:#b5c0ad;padding:25px 18px;display:flex;flex-direction:column;gap:14px;font-family:Arial,sans-serif}.backoffice-logo img{width:175px}.backoffice-label{font-size:9px;letter-spacing:.17em;color:#91a18a;margin:18px 10px 0}.backoffice-nav nav{display:grid;gap:8px}.backoffice-nav details summary{cursor:pointer;color:#889b80;font-size:9px;letter-spacing:.12em;font-weight:700;padding:12px 10px}.backoffice-nav details a,.backoffice-link,.backoffice-logout{display:block;padding:10px 12px;color:#b5c0ad;text-decoration:none;font-size:12px;border-radius:5px}.backoffice-nav details a.active,.backoffice-nav details a:hover{background:#c6a15b20;color:#e2c484}.backoffice-logout{border:0;background:none;text-align:left;cursor:pointer;margin-top:auto}@media(max-width:750px){.backoffice-nav{position:static;height:auto;max-width:100%;padding:14px 18px;gap:8px}.backoffice-logo img{width:130px}.backoffice-label{margin:0}.backoffice-nav nav{display:flex;overflow-x:auto;gap:8px}.backoffice-nav details{flex:0 0 auto}.backoffice-nav details a{white-space:nowrap}.backoffice-link,.backoffice-logout{display:inline-block;padding:8px}}
+@media(max-width:680px){.admin-unified-layout.admin-unified-layout{grid-template-columns:minmax(0,1fr)}.admin-unified-content{min-width:0;max-width:100%}}
+.backoffice-nav .backoffice-menu-toggle{display:none}
+@media(max-width:750px){
+ .mo-app>aside.backoffice-nav,.admin-unified-layout>aside.backoffice-nav{position:relative}
+ .backoffice-nav .backoffice-menu-toggle{display:block;position:absolute;right:18px;top:20px;padding:8px 12px;border:1px solid #ac9158;border-radius:6px;background:transparent;color:#e2c484;cursor:pointer}
+ .backoffice-nav:not(.is-open) nav,.backoffice-nav:not(.is-open)>.backoffice-link,.backoffice-nav:not(.is-open)>.backoffice-logout{display:none}
+ .backoffice-nav.is-open nav{display:grid;grid-template-columns:minmax(0,1fr);max-height:55vh;overflow-y:auto;overflow-x:hidden}
+ .backoffice-nav.is-open details a{white-space:normal}
+}

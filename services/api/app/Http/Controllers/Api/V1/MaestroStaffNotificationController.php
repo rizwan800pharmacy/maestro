@@ -1,0 +1,12 @@
+<?php
+namespace App\Http\Controllers\Api\V1;
+use App\Http\Controllers\Controller;
+use App\Models\PlatformSetting;
+use App\Services\MaestroStaffNotificationService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+class MaestroStaffNotificationController extends Controller {
+ public function index(MaestroStaffNotificationService $service){return response()->json(['data'=>$service->settings(),'meta'=>['email_connected_events'=>['rental_requested','enquiry_received'],'whatsapp_connected'=>false,'renewal_connected'=>false]])->header('Cache-Control','private, no-store');}
+ public function update(Request $r,MaestroStaffNotificationService $service){$rules=[];foreach(MaestroStaffNotificationService::EVENTS as $event){$rules[$event]=['required','array:enabled,email_enabled,whatsapp_enabled,emails,phones'];foreach(['enabled','email_enabled','whatsapp_enabled'] as $key)$rules["$event.$key"]=['required','boolean'];$rules["$event.emails"]=['present','array','max:10'];$rules["$event.emails.*"]=['required','email:rfc','max:180','distinct'];$rules["$event.phones"]=['present','array','max:10'];$rules["$event.phones.*"]=['required','regex:/^\+[1-9][0-9]{7,14}$/','distinct'];}$d=$r->validate($rules);foreach($d as $event=>$route){if($route['enabled']&&$route['email_enabled']&&!count($route['emails']))throw \Illuminate\Validation\ValidationException::withMessages(["$event.emails"=>'Add at least one email address.']);if($route['enabled']&&$route['whatsapp_enabled']&&!count($route['phones']))throw \Illuminate\Validation\ValidationException::withMessages(["$event.phones"=>'Add at least one WhatsApp number.']);}DB::transaction(function()use($r,$d){PlatformSetting::updateOrCreate(['group'=>'maestro_staff_notifications','key'=>'routing'],['value'=>$d,'updated_by'=>$r->user()->id]);DB::table('audit_logs')->insert(['actor_id'=>$r->user()->id,'organization_id'=>$r->attributes->get('organization')->id,'action'=>'maestro.staff_notifications.updated','resource_type'=>'staff_notification_settings','resource_id'=>'routing','after'=>json_encode(array_map(fn($v)=>['enabled'=>$v['enabled'],'email_count'=>count($v['emails']),'phone_count'=>count($v['phones'])],$d)),'created_at'=>now()]);});return $this->index($service);}
+ public function deliveries(){return response()->json(['data'=>DB::table('maestro_staff_notification_deliveries')->orderByDesc('id')->limit(100)->get(['public_id','event','reference','channel','recipient','status','created_at','sent_at'])])->header('Cache-Control','private, no-store');}
+}

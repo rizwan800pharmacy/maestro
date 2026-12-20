@@ -19,7 +19,7 @@ class RentalDocumentController extends Controller {
   $phone=ltrim($d['phone'],'+');
   $customer=DB::transaction(function()use($phone,$d){
    if(DB::getDriverName()==='pgsql') DB::select('select pg_advisory_xact_lock(?)',[(int)crc32('rental-phone:'.$phone)]);
-   $customers=RentalCustomer::whereIn('phone',[$phone,'+'.$phone])->limit(2)->get();
+   $customers=RentalCustomer::where('testing',false)->whereIn('phone',[$phone,'+'.$phone])->limit(2)->get();
    abort_if($customers->count()>1,409,'Multiple customer profiles have this number; staff must resolve the duplicate.');
    return $customers->first() ?: RentalCustomer::create(['phone'=>$phone,'name'=>trim($d['customer_name']??'') ?: 'WhatsApp customer','type'=>'resident','verification_status'=>'pending']);
   });

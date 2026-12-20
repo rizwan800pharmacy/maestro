@@ -14,7 +14,8 @@ CMD ["npm", "run", "dev", "-w", "@logisti/web", "--", "--hostname", "0.0.0.0"]
 
 FROM dependencies AS build
 ARG NEXT_PUBLIC_SUPPORT_URL=/support/inbox
-ENV NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_SUPPORT_URL=${NEXT_PUBLIC_SUPPORT_URL}
+ARG NEXT_PUBLIC_SITE_URL=http://localhost:3200
+ENV NEXT_TELEMETRY_DISABLED=1 NEXT_PUBLIC_SUPPORT_URL=${NEXT_PUBLIC_SUPPORT_URL} NEXT_PUBLIC_SITE_URL=${NEXT_PUBLIC_SITE_URL}
 COPY . .
 RUN npm run typecheck && npm test && npm run build
 
