@@ -24,6 +24,7 @@ export async function api<T>(
 ): Promise<T> {
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
+  if (Platform.OS === "ios" || Platform.OS === "android") { headers.set("X-Maestro-Channel", "mobile_app"); headers.set("X-Maestro-Platform", Platform.OS); }
   if (init.body) headers.set("Content-Type", "application/json");
   if (token) headers.set("Authorization", `Bearer ${token}`);
 

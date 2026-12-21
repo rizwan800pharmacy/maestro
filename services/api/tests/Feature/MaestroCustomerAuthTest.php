@@ -101,4 +101,53 @@ class MaestroCustomerAuthTest extends TestCase {
  public function test_testing_mode_flag_requires_permission():void {
   $path='/api/v1/rental/admin/notifications/auth-settings';$this->putJson($path,['testing_mode'=>true])->assertUnauthorized();$u=User::factory()->create();$o=Organization::create(['name'=>'Maestro','type'=>'platform','status'=>'active']);$o->memberships()->create(['user_id'=>$u->id,'role_key'=>'platform_admin','status'=>'active']);$h=['Authorization'=>'Bearer '.$u->createToken('test')->plainTextToken,'X-Organization-ID'=>$o->public_id];$this->putJson($path,['testing_mode'=>true],$h)->assertOk()->assertJsonPath('data.testing_mode',true);$this->assertDatabaseHas('audit_logs',['action'=>'maestro.auth.testing_mode.updated']);
  }
+ public function test_public_demo_otp_is_restricted_to_one_phone_and_isolated():void {
+  $this->app['env']='production';config(['rental.public_demo_otp_phone'=>'971552570361']);
+  $path='/api/v1/maestro-customer-auth/';$payload=['channel'=>'phone','identifier'=>'+971 55 257 0361'];
+  $real=MaestroCustomerAccount::create(['channel'=>'phone','identifier'=>'971552570361','name'=>'Real account','testing'=>false]);
+  $challenge=$this->postJson($path.'request',$payload)->assertCreated()->assertJsonPath('data.testing_mode',true)->assertHeader('Cache-Control','no-store, private');
+  $this->postJson($path.'request',['channel'=>'phone','identifier'=>'971552570363'])->assertStatus(503);
+  $result=$this->postJson($path.'verify',['challenge_id'=>$challenge->json('data.challenge_id'),'code'=>$challenge->json('data.testing_code')])->assertOk()->assertJsonPath('data.testing_mode',true);
+  $this->assertDatabaseHas('maestro_customer_accounts',['identifier'=>'971552570361','testing'=>true]);$this->assertSame('Real account',$real->fresh()->name);
+  $h=['Authorization'=>'Bearer '.$result->json('data.token')];$this->getJson($path.'me',$h)->assertOk()->assertJsonPath('data.testing_mode',true);$this->getJson('/api/v1/rental/admin/dashboard',$h)->assertForbidden();
+  config(['rental.public_demo_otp_phone'=>'']);$this->getJson($path.'me',$h)->assertForbidden();
+ }
+ public function test_verified_signup_and_login_record_declared_channel_and_verification_method():void {
+  PlatformSetting::updateOrCreate(['group'=>'maestro_auth','key'=>'testing'],['value'=>['enabled'=>true]]);
+  $first=$this->postJson('/api/v1/maestro-customer-auth/request',[...$this->payload(),'sales_channel'=>'mobile_app'])->assertCreated();
+  $this->postJson('/api/v1/maestro-customer-auth/verify',['challenge_id'=>$first->json('data.challenge_id'),'code'=>$first->json('data.testing_code')==='000000'?'000001':'000000'])->assertUnprocessable();$this->assertDatabaseCount('maestro_customer_auth_events',0);
+  $this->postJson('/api/v1/maestro-customer-auth/verify',['challenge_id'=>$first->json('data.challenge_id'),'code'=>$first->json('data.testing_code')])->assertOk();
+  $this->assertDatabaseHas('maestro_customer_auth_events',['event'=>'signup','sales_channel'=>'mobile_app','verification_method'=>'email']);
+  $second=$this->postJson('/api/v1/maestro-customer-auth/request',[...$this->payload(),'sales_channel'=>'website'])->assertCreated();
+  $this->postJson('/api/v1/maestro-customer-auth/verify',['challenge_id'=>$second->json('data.challenge_id'),'code'=>$second->json('data.testing_code')])->assertOk();
+  $this->assertDatabaseHas('maestro_customer_auth_events',['event'=>'login','sales_channel'=>'website','verification_method'=>'email']);$this->assertDatabaseCount('maestro_customer_auth_events',2);
+  $this->travel(2)->minutes();$this->postJson('/api/v1/maestro-customer-auth/request',[...$this->payload(),'sales_channel'=>'phone'])->assertUnprocessable()->assertJsonValidationErrors('sales_channel');
+ }
+
+ public function test_signin_headers_capture_platform_after_verified_otp():void {
+  PlatformSetting::updateOrCreate(['group'=>'maestro_auth','key'=>'testing'],['value'=>['enabled'=>true]]);$h=['X-Maestro-Channel'=>'mobile_app','X-Maestro-Platform'=>'android'];$challenge=$this->postJson('/api/v1/maestro-customer-auth/request',$this->payload(),$h)->assertCreated();$this->postJson('/api/v1/maestro-customer-auth/verify',['challenge_id'=>$challenge->json('data.challenge_id'),'code'=>$challenge->json('data.testing_code')])->assertOk();$this->assertDatabaseHas('maestro_customer_auth_events',['event'=>'signup','sales_channel'=>'mobile_app','app_platform'=>'android']);
+ }
+
+ public function test_customer_push_devices_are_scoped_to_verified_account():void {
+  $a=MaestroCustomerAccount::create(['channel'=>'email','identifier'=>'push-a@example.test','name'=>'A','testing'=>false]);$b=MaestroCustomerAccount::create(['channel'=>'email','identifier'=>'push-b@example.test','name'=>'B','testing'=>false]);$ha=['Authorization'=>'Bearer '.$a->createToken('customer',['maestro:customer'])->plainTextToken];$hb=['Authorization'=>'Bearer '.$b->createToken('customer',['maestro:customer'])->plainTextToken];$path='/api/v1/maestro-customer-auth/push-devices';$d=['installation_id'=>'device_123','platform'=>'android','push_token'=>'fcm_device_token_example_1234567890','locale'=>'ar'];$this->postJson($path,$d)->assertUnauthorized();$this->postJson($path,$d,$ha)->assertOk()->assertJsonPath('data.registered',true);$this->app['auth']->forgetGuards();$this->deleteJson($path.'/device_123',[],$hb)->assertNoContent();$this->assertDatabaseHas('maestro_customer_push_devices',['maestro_customer_account_id'=>$a->id,'installation_id'=>'device_123','locale'=>'ar']);$this->app['auth']->forgetGuards();$this->deleteJson($path.'/device_123',[],$ha)->assertNoContent();$this->assertDatabaseCount('maestro_customer_push_devices',0);
+ }
+
+ public function test_store_review_otp_is_restricted_to_the_configured_mobile_account():void {
+  $this->app['env']='production'; config(['rental.store_review_phone'=>'971552570361','rental.store_review_otp'=>'112233']);
+  $url='/api/v1/maestro-customer-auth/';$payload=['channel'=>'phone','identifier'=>'971552570361','sales_channel'=>'mobile_app','app_platform'=>'ios'];
+  $real=MaestroCustomerAccount::create(['channel'=>'phone','identifier'=>'971552570361','name'=>'Real','testing'=>false]);
+  $this->postJson($url.'request',['channel'=>'phone','identifier'=>'971552570361'])->assertForbidden();
+  $challenge=$this->postJson($url.'request',$payload)->assertCreated()->assertJsonMissingPath('data.testing_code')->json('data.challenge_id');
+  $this->postJson($url.'verify',['challenge_id'=>$challenge,'code'=>'112233'])->assertOk()->assertJsonPath('data.testing_mode',true);
+  $this->assertDatabaseHas('maestro_customer_accounts',['identifier'=>'971552570361','testing'=>true]);$this->assertSame('Real',$real->fresh()->name);
+  $this->postJson($url.'request',[...$payload,'identifier'=>'971552570362'])->assertStatus(503);
+ }
+ public function test_account_deletion_removes_documents_and_tokens_but_not_other_accounts():void {
+  PlatformSetting::updateOrCreate(['group'=>'maestro_auth','key'=>'testing'],['value'=>['enabled'=>true]]);\Illuminate\Support\Facades\Storage::fake('rental_inspections');
+  $a=MaestroCustomerAccount::create(['channel'=>'email','identifier'=>'delete@example.test','name'=>'A','testing'=>true]);$b=MaestroCustomerAccount::create(['channel'=>'email','identifier'=>'keep@example.test','name'=>'B','testing'=>true]);$token=$a->createToken('test',['maestro:customer'])->plainTextToken;$h=['Authorization'=>'Bearer '.$token];
+  $this->post('/api/v1/maestro-customer-auth/documents',['type'=>'identity','document'=>\Illuminate\Http\UploadedFile::fake()->create('identity.pdf',10,'application/pdf')],[...$h,'Accept'=>'application/json'])->assertOk();
+  $path=\Illuminate\Support\Facades\DB::table('maestro_account_documents')->where('maestro_customer_account_id',$a->id)->value('path');\Illuminate\Support\Facades\Storage::disk('rental_inspections')->assertExists($path);
+  $this->deleteJson('/api/v1/maestro-customer-auth/me',[],$h)->assertNoContent();$this->assertDatabaseMissing('maestro_customer_accounts',['id'=>$a->id]);$this->assertDatabaseHas('maestro_customer_accounts',['id'=>$b->id]);\Illuminate\Support\Facades\Storage::disk('rental_inspections')->assertMissing($path);
+  $this->app['auth']->forgetGuards();$this->getJson('/api/v1/maestro-customer-auth/me',$h)->assertUnauthorized();
+ }
 }

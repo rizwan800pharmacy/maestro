@@ -12,13 +12,36 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#17211b"
-      }
+      },
+      "googleServicesFile": "./google-services.json"
     },
     "ios": {
-      "bundleIdentifier": "com.omniservex.maestrooffice"
+      "bundleIdentifier": "com.omniservex.maestrooffice",
+      "googleServicesFile": "./GoogleService-Info.plist",
+      "appleTeamId": "P4N6V958NP",
+      "supportsTablet": true,
+      "buildNumber": "2",
+      "infoPlist": {
+        "UISupportedInterfaceOrientations~ipad": [
+          "UIInterfaceOrientationPortrait",
+          "UIInterfaceOrientationPortraitUpsideDown",
+          "UIInterfaceOrientationLandscapeLeft",
+          "UIInterfaceOrientationLandscapeRight"
+        ]
+      }
     },
     "plugins": [
-      "expo-router"
+      "expo-router",
+      "@react-native-firebase/app",
+      "@react-native-firebase/messaging",
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "useFrameworks": "dynamic"
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

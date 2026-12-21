@@ -9,6 +9,7 @@ export function customerError(payload:ErrorPayload,ar:boolean,fallback:string):s
  if(fields.date_of_birth)return 'يرجى إدخال تاريخ ميلاد صحيح غير مستقبلي.';
  if(fields.name)return 'يرجى إدخال الاسم الكامل بصورة صحيحة.';
  if(fields.coupon_code)return 'رمز الخصم غير صالح أو منتهي الصلاحية أو مستنفد.';
+ if(fields.similar_consent)return 'يرجى اختيار سيارة مشابهة للمتابعة.';
  if(fields.vehicle_id)return 'السيارة غير متاحة للتواريخ المحددة. يرجى اختيار تواريخ أو سيارة أخرى.';
  if(fields.quote_fingerprint)return 'تغير السعر التقديري. يرجى مراجعة السعر الجديد قبل الإرسال.';
  if(fields.document||fields.type)return 'يرجى التحقق من نوع المستند وحجمه وصيغته.';

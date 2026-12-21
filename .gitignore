@@ -32,3 +32,10 @@ output/
 **/*backup*.sql
 **/storage_backup_*/
 *.tsbuildinfo
+
+# Firebase app configuration files
+apps/mobile/google-services.json
+apps/mobile/GoogleService-Info.plist
+
+# Private app signing materials
+.secrets/

@@ -1,7 +1,11 @@
-# Maestro mobile back office
+# Maestro Rent a Car mobile app
 
-Expo application embedding the same responsive Maestro back office used on the web. It supports the existing rental, CRM, marketing, CMS and administration screens through their web interfaces; it does not implement separate native screens or offline access.
+Expo / React Native app for the Maestro rental platform. The home, fleet, vehicle gallery, saved vehicles, offers and support screens are native. The home screen uses the configured featured vehicle and live fleet API; the Offers tab uses the rental offers API.
 
-Run `npm ci` and `npx expo start`. The app defaults to `https://maestroren.omniservex.com`, with shortcuts for the dashboard, marketing campaigns, and WhatsApp inbox. The inbox can require its own login. Set `EXPO_PUBLIC_MAESTRO_URL` or enter a different HTTPS address on the first screen to use another deployment. External links open using the device's installed apps.
+Booking, customer account, advanced vehicle search and informational pages open the corresponding Maestro website screens within the app. Those screens provide the website's current booking rules and verification. Native saved vehicles are stored on the device and are not yet synchronised with the website account. Customer login sessions must still be tested across separate in-app web screens.
 
-The app has not been published or signed. Social provider accounts and AI services still require their respective configuration.
+The app defaults to `https://maestroren.omniservex.com/backend/api/v1`. Override it with `EXPO_PUBLIC_API_URL` when targeting another environment. English and Arabic are supported. Animations respect the device's reduced-motion setting.
+
+Run `npm ci`, then `npx expo start`. Check with `npm run typecheck`, `npm run lint` and `npx expo export --platform android`.
+
+Customer push notifications and Geidea payments require additional integration and provider configuration. An Android bundle export is not a shareable APK; native Android and iOS builds and device tests are still required.

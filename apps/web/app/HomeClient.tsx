@@ -136,7 +136,7 @@ export default function MaestroHome() {
   }
   useEffect(() => {
     const p = new URLSearchParams(location.search);
-    if (['Economy','Sedan','SUV','Luxury','Sports'].includes(p.get('category')||'')) setCategory(p.get('category')!);
+    if (['Economy','Sedan','SUV','Luxury','Sports','Pickup'].includes(p.get('category')||'')) setCategory(p.get('category')!);
     if (p.get("pickup_date")) setFrom(p.get("pickup_date")!);
     if (p.get("return_date")) setUntil(p.get("return_date")!);
   }, []);
@@ -276,7 +276,7 @@ export default function MaestroHome() {
                 onChange={(e) => setCategory(e.target.value)}
               >
                 <option value="">{t('All car types')}</option>
-                {["Economy", "Sedan", "SUV", "Luxury", "Sports"].map((c) => (
+                {["Economy", "Sedan", "SUV", "Luxury", "Sports", "Pickup"].map((c) => (
                   <option key={c} value={c}>{t(c)}</option>
                 ))}
               </select>
@@ -353,7 +353,7 @@ export default function MaestroHome() {
             </div>
           </div>
           <div className="m-categories">
-            {["", "Economy", "Sedan", "SUV", "Luxury", "Sports"].map((c) => (
+            {["", "Economy", "Sedan", "SUV", "Luxury", "Sports", "Pickup"].map((c) => (
               <button
                 className={category === c ? "active" : ""}
                 onClick={() => setCategory(c)}
@@ -480,8 +480,8 @@ export default function MaestroHome() {
           <div className="m-container m-experience-grid">
             <div className="m-experience-photo">
               <img
-                src="/assets/maestro/patrol.jpg"
-                alt="Maestro Nissan Patrol in Dubai"
+                src="/assets/maestro/maestro-fleet-abu-dhabi.jpg"
+                alt="Maestro rental vehicles in Abu Dhabi"
               />
               <span>
                 <ShieldCheck size={26} />
@@ -600,8 +600,8 @@ export default function MaestroHome() {
               </button>
             </div>
             <img
-              src="/assets/maestro/bmw.jpg"
-              alt="BMW 320i available for monthly rental"
+              src="/assets/maestro/maestro-mg-sedan.jpg"
+              alt="Maestro rental car in Dubai"
             />
           </div>
         </section>

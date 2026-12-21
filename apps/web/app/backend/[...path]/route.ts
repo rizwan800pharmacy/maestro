@@ -7,7 +7,7 @@ async function proxy(request: NextRequest, context: { params: Promise<{ path: st
   const url = new URL(`/${path.join('/')}`, upstream());
   url.search = request.nextUrl.search;
   const headers = new Headers();
-  for (const name of ['authorization', 'content-type', 'accept', 'range', 'if-range', 'x-organization-id', 'x-request-id']) {
+  for (const name of ['authorization', 'content-type', 'accept', 'range', 'if-range', 'x-organization-id', 'x-request-id', 'x-maestro-channel', 'x-maestro-platform']) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
   }

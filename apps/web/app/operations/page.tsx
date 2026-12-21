@@ -45,6 +45,8 @@ type Vehicle = {
   plate: string;
   color: string;
   seats: number;
+  minimum_rental_days?: number;
+  automatic_alternative_requests?: boolean | null;
   daily_rate: string;
   weekly_rate: string;
   monthly_rate: string;
@@ -84,9 +86,12 @@ type Rental = {
   location_review_required?: boolean;
   return_inspection?: {fuel_percent:number;damage_reported:boolean;damage_details:string|null;safe_to_rent:boolean} | null;
   source: string;
+  sales_channel?: string | null;
+  app_platform?: string | null;
   status: string;
   hold_expires_at?: string | null;
   total_amount: string;
+  price_snapshot?: {extras?: {id:string;name:string;billing:string;quantity:number;total:number}[];vat_enabled?:boolean;tax_amount?:number}|null;
   deposit: string;
   payment_status: string;
   website_account_id?: string | null;
@@ -222,7 +227,7 @@ export default function Operations() {
         await api(
           `rental/admin/vehicles${edit ? "/" + edit.public_id : ""}`,
           edit ? "PUT" : "POST",
-          { ...f, image_gallery: String(f.image_gallery || '').split('\n').map(x => x.trim()).filter(Boolean), video_url: f.video_url || null },
+          { ...f, automatic_alternative_requests: f.automatic_alternative_requests === 'default' ? null : f.automatic_alternative_requests === 'enabled', image_gallery: String(f.image_gallery || '').split('\n').map(x => x.trim()).filter(Boolean), video_url: f.video_url || null },
         );
       } else if (modal === "customer") {
         await api(
@@ -779,11 +784,13 @@ export default function Operations() {
                       <td>
                         <b>AED {cash(b.total_amount)}</b>
                         <span>Deposit {cash(b.deposit)}</span>
+                        {b.price_snapshot?.extras?.map(extra=><small key={extra.id}>{extra.name} · {extra.quantity} {extra.billing==='day'?'day(s)':'rental'} · AED {cash(String(extra.total))}</small>)}
+                        {b.price_snapshot?.vat_enabled!==undefined&&<small>VAT {b.price_snapshot.vat_enabled?'included in total':'not applied'} · AED {cash(String(b.price_snapshot.tax_amount||0))}</small>}
                         <small>{b.payment_status.replaceAll("_", " ")}</small>
                         <button type="button" className="mo-inline-link" onClick={()=>setPaymentRental(b)}>Manage payments</button>
                       </td>
                       <td>
-                        <span className="mo-source">{b.source}</span>
+                        <span className="mo-source">{b.sales_channel || b.source}{b.app_platform ? ` · ${b.app_platform}` : ''}</span>
                       </td>
                       <td>
                         <span className={`mo-status ${b.status}`}>
@@ -1028,7 +1035,7 @@ export default function Operations() {
                       name="category"
                       defaultValue={edit?.category ?? "Economy"}
                     >
-                      {["Economy", "Sedan", "SUV", "Luxury", "Sports"].map(
+                      {["Economy", "Sedan", "SUV", "Luxury", "Sports", "Pickup"].map(
                         (s) => (
                           <option key={s}>{s}</option>
                         ),
@@ -1071,6 +1078,19 @@ export default function Operations() {
                       defaultValue={edit?.seats ?? 5}
                       required
                     />
+                  </label>
+                  <label>
+                    Minimum rental days
+                    <input name="minimum_rental_days" type="number" min="1" max="366" defaultValue={edit?.minimum_rental_days ?? 1} required />
+                  </label>
+                  <label>
+                    Requests when unavailable
+                    <select name="automatic_alternative_requests" defaultValue={edit?.automatic_alternative_requests == null ? 'default' : edit.automatic_alternative_requests ? 'enabled' : 'disabled'}>
+                      <option value="default">Use fleet default</option>
+                      <option value="enabled">Accept requests without availability warning</option>
+                      <option value="disabled">Show warning and ask for similar car</option>
+                    </select>
+                    <small>Unavailable vehicles are never reserved twice; staff arrange a suitable car.</small>
                   </label>
                   <label>
                     Daily rate (AED)
@@ -1264,6 +1284,14 @@ export default function Operations() {
                       <option value="weekly">Weekly (7-day blocks)</option>
                       <option value="monthly">Monthly (30-day blocks)</option>
                     </select>
+                  </label>
+                  <label>
+                    Coupon code (optional)
+                    <input name="coupon_code" maxLength={40} placeholder="Coupon or voucher" />
+                  </label>
+                  <label>
+                    Booking channel
+                    <select name="sales_channel" defaultValue="staff"><option value="staff">Staff / other</option><option value="phone">Phone</option><option value="whatsapp">WhatsApp</option><option value="walk_in">Walk-in</option></select>
                   </label>
                   <label>
                     Pick-up location

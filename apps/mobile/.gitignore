@@ -4,3 +4,6 @@
 
 expo-env.d.ts
 # @end expo-cli
+# Firebase app configuration files
+google-services.json
+GoogleService-Info.plist
