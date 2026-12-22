@@ -39,4 +39,14 @@ jobs:
           printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/maestro_deploy
           printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
           chmod 600 ~/.ssh/maestro_deploy ~/.ssh/known_hosts
-          ssh -i ~/.ssh/maestro_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes "root@$DEPLOY_HOST" "$GITHUB_SHA"
+          for attempt in 1 2 3; do
+            set +e
+            ssh -i ~/.ssh/maestro_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes -o ConnectTimeout=20 -o ServerAliveInterval=30 -o ServerAliveCountMax=3 "root@$DEPLOY_HOST" "$GITHUB_SHA"
+            status=$?
+            set -e
+            if [ "$status" -eq 0 ]; then exit 0; fi
+            if [ "$status" -ne 255 ]; then exit "$status"; fi
+            echo "SSH connection failed; retrying ($attempt/3)."
+            sleep 5
+          done
+          exit 1
