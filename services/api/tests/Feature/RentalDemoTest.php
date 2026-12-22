@@ -112,9 +112,9 @@ class RentalDemoTest extends TestCase {
  }
  public function test_vehicle_gallery_can_be_saved_and_exposed_without_private_vehicle_fields():void {
   $v=$this->fleet();$headers=$this->adminHeaders();
-  $data=['reference'=>$v->reference,'name'=>$v->name,'brand'=>$v->brand,'year'=>$v->year,'category'=>$v->category,'branch'=>$v->branch,'plate'=>$v->plate,'color'=>$v->color,'seats'=>$v->seats,'daily_rate'=>100,'weekly_rate'=>600,'monthly_rate'=>2000,'deposit'=>1000,'image_url'=>'/assets/maestro/patrol.jpg','image_gallery'=>['https://example.com/side.jpg','https://example.com/rear.jpg'],'video_url'=>'https://example.com/car.mp4','status'=>'available'];
+  $data=['reference'=>$v->reference,'name'=>$v->name,'brand'=>$v->brand,'year'=>$v->year,'category'=>$v->category,'branch'=>$v->branch,'plate'=>$v->plate,'color'=>$v->color,'seats'=>$v->seats,'daily_rate'=>100,'weekly_rate'=>600,'monthly_rate'=>2000,'deposit'=>1000,'image_url'=>'/assets/maestro/patrol.jpg','listing_image_url'=>'https://example.com/side.jpg','description_ar'=>'سيارة مريحة','features_ar'=>['ناقل حركة أوتوماتيكي'],'image_gallery'=>['https://example.com/side.jpg','https://example.com/rear.jpg'],'video_url'=>'https://example.com/car.mp4','status'=>'available'];
   $this->putJson('/api/v1/rental/admin/vehicles/'.$v->public_id,$data,$headers)->assertOk();
-  $this->getJson('/api/v1/rental/vehicles')->assertOk()->assertJsonPath('data.0.image_gallery.1','https://example.com/rear.jpg')->assertJsonPath('data.0.video_url','https://example.com/car.mp4')->assertJsonMissingPath('data.0.plate');
+  $this->getJson('/api/v1/rental/vehicles')->assertOk()->assertJsonPath('data.0.description_ar','سيارة مريحة')->assertJsonPath('data.0.features_ar.0','ناقل حركة أوتوماتيكي')->assertJsonPath('data.0.listing_image_url','https://example.com/side.jpg')->assertJsonPath('data.0.image_gallery.1','https://example.com/rear.jpg')->assertJsonPath('data.0.video_url','https://example.com/car.mp4')->assertJsonMissingPath('data.0.plate');
   $this->putJson('/api/v1/rental/admin/vehicles/'.$v->public_id,[...$data,'video_url'=>'javascript:alert(1)'],$headers)->assertUnprocessable();
  }
  public function test_uploaded_vehicle_photo_is_accessible_through_the_public_media_route():void {
@@ -545,4 +545,15 @@ class RentalDemoTest extends TestCase {
   $v=$this->fleet();$d=$this->requestData($v);$promo=\App\Models\RentalPromotion::create(['name'=>'App signup','scope'=>'all','start_date'=>$d['pickup_date'],'end_date'=>$d['return_date'],'minimum_days'=>1,'percentage'=>10,'priority'=>0,'active'=>true,'signup_channels'=>['mobile_app']]);$a=\App\Models\MaestroCustomerAccount::create(['name'=>'New','channel'=>'email','identifier'=>'signup@example.test','testing'=>false]);$h=['Authorization'=>'Bearer '.$a->createToken('customer',['maestro:customer'])->plainTextToken];$q=http_build_query(['ids'=>$v->public_id,'pickup_date'=>$d['pickup_date'],'return_date'=>$d['return_date']]);$this->getJson('/api/v1/maestro-customer-auth/vehicle-quotes?'.$q,$h)->assertOk()->assertJsonPath('data.0.quote.discount_amount',0);\Illuminate\Support\Facades\DB::table('maestro_customer_auth_events')->insert(['maestro_customer_account_id'=>$a->id,'event'=>'signup','sales_channel'=>'mobile_app','verification_method'=>'email','created_at'=>now()]);$this->getJson('/api/v1/maestro-customer-auth/vehicle-quotes?'.$q,$h)->assertOk()->assertJsonPath('data.0.quote.discount_amount',30);
  }
 
+ public function test_catalogue_vehicle_can_be_booked_without_inventing_missing_details():void {
+  $vehicle=$this->fleet();$vehicle->update(['status'=>'catalog','year'=>null,'branch'=>null,'plate'=>null,'seats'=>null,'deposit'=>null,'daily_km'=>null,'body_style'=>'SUV','interior_color'=>'Black']);
+  $this->getJson('/api/v1/rental/vehicles')->assertOk()->assertJsonFragment(['name'=>$vehicle->name,'status'=>'catalog']);
+  $this->getJson('/api/v1/rental/vehicles/'.$vehicle->public_id)->assertOk()->assertJsonPath('data.body_style','SUV');
+  $this->getJson('/api/v1/rental/vehicles?pickup_date='.now()->addDays(5)->toDateString().'&return_date='.now()->addDays(7)->toDateString())->assertOk()->assertJsonFragment(['id'=>$vehicle->public_id])->assertJsonPath('data.0.quote.deposit',null);
+  $this->postJson('/api/v1/rental/requests',$this->requestData($vehicle))->assertCreated();
+  $this->assertNull(\App\Models\CarRental::latest()->first()->deposit);
+  $this->postJson('/api/v1/rental/requests',$this->requestData($vehicle))->assertUnprocessable();
+  $headers=$this->adminHeaders();$payload=['reference'=>$vehicle->reference,'name'=>$vehicle->name,'brand'=>$vehicle->brand,'year'=>null,'category'=>$vehicle->category,'branch'=>null,'plate'=>null,'color'=>$vehicle->color,'seats'=>null,'daily_rate'=>100,'weekly_rate'=>600,'monthly_rate'=>2000,'deposit'=>null,'daily_km'=>null,'image_url'=>$vehicle->image_url,'status'=>'available'];
+  $this->putJson('/api/v1/rental/admin/vehicles/'.$vehicle->public_id,$payload,$headers)->assertUnprocessable();
+ }
 }

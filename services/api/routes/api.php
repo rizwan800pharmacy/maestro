@@ -46,6 +46,8 @@ Route::prefix('v1')->group(function (): void {
     ]));
     Route::get('/mobile/configuration', [MobileAppController::class, 'configuration']);
     Route::get('/public/homepage-sections', [\App\Http\Controllers\Api\V1\HomepageSettingsController::class, 'index']);
+    Route::get('/public/legal-pages', [\App\Http\Controllers\Api\V1\LegalPagesController::class, 'index']);
+    Route::get('/public/vehicle-gallery-layout', [\App\Http\Controllers\Api\V1\HomepageSettingsController::class, 'galleryLayout']);
     Route::get('/public/homepage-design', [\App\Http\Controllers\Api\V1\HomepageSettingsController::class, 'design']);
     Route::get('/public/homepage-featured-vehicle', [\App\Http\Controllers\Api\V1\HomepageSettingsController::class, 'featured']);
     Route::get('/public/social-profiles', [\App\Http\Controllers\Api\V1\SiteLinksController::class, 'index']);
@@ -140,6 +142,9 @@ Route::post('/integrations/support/ai-reply', [SupportIntegrationController::cla
         Route::patch('/organization/team/{user}', [OrganizationController::class, 'updateMember']);
         Route::get('/admin/settings', [PlatformSettingsController::class, 'index'])->middleware('organization.permission:platform.settings.manage');
         Route::put('/admin/homepage-sections', [\App\Http\Controllers\Api\V1\HomepageSettingsController::class, 'update'])->middleware('organization.permission:platform.settings.manage');
+        Route::put('/admin/whatsapp-number', [\App\Http\Controllers\Api\V1\WhatsAppSettingsController::class, 'update'])->middleware('organization.permission:platform.settings.manage');
+        Route::put('/admin/legal-pages', [\App\Http\Controllers\Api\V1\LegalPagesController::class, 'update'])->middleware('organization.permission:platform.settings.manage');
+        Route::put('/admin/vehicle-gallery-layout', [\App\Http\Controllers\Api\V1\HomepageSettingsController::class, 'updateGalleryLayout'])->middleware('organization.permission:platform.settings.manage');
         Route::put('/admin/homepage-design', [\App\Http\Controllers\Api\V1\HomepageSettingsController::class, 'updateDesign'])->middleware('organization.permission:platform.settings.manage');
         Route::get('/admin/homepage-featured-vehicle', [\App\Http\Controllers\Api\V1\HomepageSettingsController::class, 'featuredSettings'])->middleware('organization.permission:platform.settings.manage');
         Route::put('/admin/homepage-featured-vehicle', [\App\Http\Controllers\Api\V1\HomepageSettingsController::class, 'updateFeatured'])->middleware('organization.permission:platform.settings.manage');

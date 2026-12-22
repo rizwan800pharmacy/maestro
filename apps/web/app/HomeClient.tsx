@@ -55,7 +55,10 @@ export type Vehicle = {
   monthly_rate: string;
   deposit: string;
   daily_km: number;
+  body_style?: string | null;
   image_url: string;
+  listing_image_url?: string | null;
+  status?: string;
   image_gallery?: string[] | null;
   video_url?: string | null;
   description: string;
@@ -152,7 +155,7 @@ export default function MaestroHome() {
   function openVehicle(car: Vehicle) {
     rememberVehicle(car);
     const query = new URLSearchParams({ pickup_date: from, return_date: until });
-    router.push(`${vehiclePath(car.name,car.id)}?${query}`);
+    router.push(`${vehiclePath(car.name,car.id,car)}?${query}`);
   }
   if(design === "cinematic") return <CinematicHome sections={sections} cars={cars} loading={loading} error={error} from={from} until={until} setFrom={setFrom} setUntil={setUntil} openVehicle={openVehicle}/>;
   return (
@@ -401,7 +404,7 @@ export default function MaestroHome() {
                     }}
                     aria-label={`View ${car.name}`}
                   >
-                    <img src={car.image_url} alt={car.name} />
+                    <img src={car.listing_image_url || car.image_url} alt={car.name} />
                     <span className="m-car-category">{t(car.unavailableForDates ? "Unavailable for selected dates" : car.category)}</span>
                     <span className="m-car-photo-arrow">
                       <ArrowUpRight size={21} />
@@ -749,10 +752,6 @@ export default function MaestroHome() {
           </span>
         </div>
       </footer>
-      <MaestroWhatsAppLink className="m-contact-float">
-        <MessageCircle size={21} />
-        <span>{t('Chat with our team')}</span>
-      </MaestroWhatsAppLink>
     </div>
   );
 }

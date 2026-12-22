@@ -39,3 +39,5 @@ apps/mobile/GoogleService-Info.plist
 
 # Private app signing materials
 .secrets/
+
+apps/whatsapp/backend/public/wa/*.sql

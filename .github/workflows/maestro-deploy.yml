@@ -1,0 +1,42 @@
+name: Maestro demo CI and deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: maestro-demo-deploy
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+  deploy:
+    needs: check
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Deploy verified commit to Maestro demo VPS
+        env:
+          DEPLOY_KEY: ${{ secrets.MAESTRO_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ secrets.MAESTRO_KNOWN_HOSTS }}
+          DEPLOY_HOST: ${{ secrets.MAESTRO_DEPLOY_HOST }}
+        run: |
+          set -eu
+          test -n "$DEPLOY_KEY" && test -n "$KNOWN_HOSTS" && test -n "$DEPLOY_HOST"
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/maestro_deploy
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/maestro_deploy ~/.ssh/known_hosts
+          ssh -i ~/.ssh/maestro_deploy -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes "root@$DEPLOY_HOST" "$GITHUB_SHA"

@@ -1,0 +1,43 @@
+services:
+  api:
+    environment:
+      APP_URL: https://${MAESTRO_DOMAIN:?Set MAESTRO_DOMAIN}
+      RENTAL_PUBLIC_URL: https://${MAESTRO_DOMAIN:?Set MAESTRO_DOMAIN}
+      MAESTRO_SOCIAL_LIVE: "false"
+      MAESTRO_LIVE_SOCIAL: "false"
+  web:
+    build:
+      args:
+        NEXT_PUBLIC_SUPPORT_URL: /support/inbox
+        NEXT_PUBLIC_SITE_URL: https://${MAESTRO_DOMAIN:?Set MAESTRO_DOMAIN}
+    environment:
+      NEXT_PUBLIC_SITE_URL: https://${MAESTRO_DOMAIN:?Set MAESTRO_DOMAIN}
+  whatsapp-backend:
+    environment:
+      APP_URL: https://${MAESTRO_DOMAIN:?Set MAESTRO_DOMAIN}/support
+      SANCTUM_STATEFUL_DOMAINS: ${MAESTRO_DOMAIN:?Set MAESTRO_DOMAIN}
+      SESSION_DOMAIN: ${MAESTRO_DOMAIN:?Set MAESTRO_DOMAIN}
+  scheduler:
+    environment:
+      APP_URL: https://${MAESTRO_DOMAIN:?Set MAESTRO_DOMAIN}
+      RENTAL_PUBLIC_URL: https://${MAESTRO_DOMAIN:?Set MAESTRO_DOMAIN}
+      MAESTRO_SOCIAL_LIVE: "false"
+  worker:
+    environment:
+      APP_URL: https://${MAESTRO_DOMAIN:?Set MAESTRO_DOMAIN}
+      RENTAL_PUBLIC_URL: https://${MAESTRO_DOMAIN:?Set MAESTRO_DOMAIN}
+      MAESTRO_SOCIAL_LIVE: "false"
+  caddy:
+    image: caddy:2-alpine
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      MAESTRO_DOMAIN: ${MAESTRO_DOMAIN:?Set MAESTRO_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web, support-panel]
+    restart: unless-stopped
+volumes:
+  caddy_data:
+  caddy_config:

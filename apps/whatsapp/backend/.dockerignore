@@ -7,3 +7,5 @@ storage/framework/sessions
 storage/framework/views
 database/database.sqlite
 public/storage
+
+public/wa/*.sql

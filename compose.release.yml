@@ -1,0 +1,3 @@
+services:
+  worker:
+    command: ["php", "artisan", "queue:work", "database", "--queue=maestro-emails,default", "--sleep=2", "--tries=3", "--timeout=90"]

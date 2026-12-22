@@ -53,10 +53,12 @@ type Vehicle = {
   deposit: string;
   status: string;
   image_url: string;
+  listing_image_url?: string | null;
   image_gallery?: string[] | null;
   video_url?: string | null;
   odometer: number;
   daily_km: number;
+  body_style?: string | null; doors?: number | null; engine?: string | null; interior_color?: string | null; transmission?: string; fuel?: string; description?: string | null; description_ar?: string | null; features?: string[] | null; features_ar?: string[] | null;
 };
 type Customer = {
   id: number;
@@ -227,7 +229,7 @@ export default function Operations() {
         await api(
           `rental/admin/vehicles${edit ? "/" + edit.public_id : ""}`,
           edit ? "PUT" : "POST",
-          { ...f, automatic_alternative_requests: f.automatic_alternative_requests === 'default' ? null : f.automatic_alternative_requests === 'enabled', image_gallery: String(f.image_gallery || '').split('\n').map(x => x.trim()).filter(Boolean), video_url: f.video_url || null },
+          { ...f, automatic_alternative_requests: f.automatic_alternative_requests === 'default' ? null : f.automatic_alternative_requests === 'enabled', image_gallery: String(f.image_gallery || '').split('\n').map(x => x.trim()).filter(Boolean), video_url: f.video_url || null, listing_image_url: f.listing_image_url || null, description_ar: f.description_ar || null, features: String(f.features || '').split('\n').map(x=>x.trim()).filter(Boolean), features_ar: String(f.features_ar || '').split('\n').map(x=>x.trim()).filter(Boolean) },
         );
       } else if (modal === "customer") {
         await api(
@@ -783,7 +785,7 @@ export default function Operations() {
                       </td>
                       <td>
                         <b>AED {cash(b.total_amount)}</b>
-                        <span>Deposit {cash(b.deposit)}</span>
+                        <span>Deposit {b.deposit == null ? 'To be confirmed' : cash(b.deposit)}</span>
                         {b.price_snapshot?.extras?.map(extra=><small key={extra.id}>{extra.name} · {extra.quantity} {extra.billing==='day'?'day(s)':'rental'} · AED {cash(String(extra.total))}</small>)}
                         {b.price_snapshot?.vat_enabled!==undefined&&<small>VAT {b.price_snapshot.vat_enabled?'included in total':'not applied'} · AED {cash(String(b.price_snapshot.tax_amount||0))}</small>}
                         <small>{b.payment_status.replaceAll("_", " ")}</small>
@@ -1025,8 +1027,7 @@ export default function Operations() {
                       type="number"
                       min="2018"
                       max="2030"
-                      defaultValue={edit?.year ?? 2025}
-                      required
+                      defaultValue={edit?.year ?? ""}
                     />
                   </label>
                   <label>
@@ -1046,8 +1047,9 @@ export default function Operations() {
                     Branch
                     <select
                       name="branch"
-                      defaultValue={edit?.branch ?? "Dubai"}
+                      defaultValue={edit?.branch ?? ""}
                     >
+                      <option value="">Not assigned</option>
                       {rentalLocations.map(location => <option key={location.public_id} value={location.name}>{location.name}</option>)}
                     </select>
                   </label>
@@ -1056,8 +1058,7 @@ export default function Operations() {
                     <input
                       name="plate"
                       defaultValue={edit?.plate}
-                      placeholder="DEMO-10011"
-                      required
+                      placeholder="Not assigned"
                     />
                   </label>
                   <label>
@@ -1075,8 +1076,7 @@ export default function Operations() {
                       type="number"
                       min="2"
                       max="9"
-                      defaultValue={edit?.seats ?? 5}
-                      required
+                      defaultValue={edit?.seats ?? ""}
                     />
                   </label>
                   <label>
@@ -1131,8 +1131,7 @@ export default function Operations() {
                       name="deposit"
                       type="number"
                       min="0"
-                      defaultValue={edit?.deposit ?? 1000}
-                      required
+                      defaultValue={edit?.deposit ?? ""}
                     />
                   </label>
                   <label>
@@ -1141,32 +1140,24 @@ export default function Operations() {
                       name="status"
                       defaultValue={edit?.status ?? "available"}
                     >
+                      <option value="catalog">Available for booking — details incomplete</option>
                       <option value="available">Available / in service</option>
                       <option value="maintenance">Maintenance</option>
                       <option value="inactive">Inactive</option>
                     </select>
                   </label>
-                  <label className="wide">
-                    Vehicle photo
-                    <select
-                      name="image_url"
-                      defaultValue={edit?.image_url ?? "/assets/maestro/mg.jpg"}
-                    >
-                      {[
-                        "suzuki",
-                        "mg",
-                        "jac",
-                        "lamborghini",
-                        "patrol",
-                        "bmw",
-                      ].map((s) => (
-                        <option key={s} value={`/assets/maestro/${s}.jpg`}>
-                          {s.toUpperCase()} · Maestro photo
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <VehicleMediaEditor key={edit?.public_id || 'new'} session={session} images={edit?.image_gallery || []} video={edit?.video_url || ''} onBusyChange={setMediaBusy} />
+                  <label>Daily distance allowance (km)<input name="daily_km" type="number" min="0" defaultValue={edit?.daily_km ?? ""} /></label>
+                  <label>Body style<input name="body_style" defaultValue={edit?.body_style ?? ''} /></label>
+                  <label>Doors<input name="doors" type="number" min="1" max="20" defaultValue={edit?.doors ?? ''} /></label>
+                  <label>Engine<input name="engine" defaultValue={edit?.engine ?? ''} /></label>
+                  <label>Interior colour<input name="interior_color" defaultValue={edit?.interior_color ?? ''} /></label>
+                  <label>Transmission<input name="transmission" defaultValue={edit?.transmission ?? ''} /></label>
+                  <label>Fuel<input name="fuel" defaultValue={edit?.fuel ?? ''} /></label>
+                  <label className="wide">Description<textarea name="description" defaultValue={edit?.description ?? ''} rows={4} /></label>
+                  <label className="wide">Arabic description<textarea name="description_ar" dir="rtl" lang="ar" defaultValue={edit?.description_ar ?? ''} rows={4} /></label>
+                  <label className="wide">Features in English<textarea name="features" defaultValue={(edit?.features || []).join('\n')} rows={4} /><small>One feature per line.</small></label>
+                  <label className="wide">Features in Arabic<textarea name="features_ar" dir="rtl" lang="ar" defaultValue={(edit?.features_ar || []).join('\n')} rows={4} /><small>One translated feature per line.</small></label>
+                  <VehicleMediaEditor key={edit?.public_id || 'new'} session={session} images={edit?.image_gallery || []} mainImage={edit?.image_url || '/assets/maestro/mg.jpg'} listingImage={edit?.listing_image_url || ''} video={edit?.video_url || ''} onBusyChange={setMediaBusy} />
                   {edit && session && <VehicleMaintenance key={edit.public_id} vehicleId={edit.public_id} session={session} />}
                   {edit && session && <VehicleSeasonRates key={`rates-${edit.public_id}`} vehicleId={edit.public_id} session={session} />}
                   {edit && session && <VehicleDurationDiscounts key={`discounts-${edit.public_id}`} vehicleId={edit.public_id} session={session} />}

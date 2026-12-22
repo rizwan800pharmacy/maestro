@@ -1,0 +1,9 @@
+{$MAESTRO_DOMAIN} {
+    encode zstd gzip
+    handle /support* {
+        reverse_proxy support-panel:80
+    }
+    handle {
+        reverse_proxy web:3000
+    }
+}

@@ -6,7 +6,7 @@ import {vehiclePath} from '../../lib/vehicleUrl';
 export async function generateMetadata({params}:{params:Promise<{id:string}>}):Promise<Metadata>{
  const {id}=await params;const v=await seoVehicle(id);
  if(!v)return {title:'Vehicle details',robots:{index:false,follow:false}};
- const path=vehiclePath(v.name,v.public_id);
+ const path=vehiclePath(v.name,v.public_id,v);
  const title=`Rent ${v.name} in ${v.branch}`;
  const description=`Explore the ${v.year} ${v.name} with Maestro Rent a Car in ${v.branch}. Check availability and request daily, weekly or monthly rental rates.`;
  const image=v.image_url ? new URL(v.image_url,siteUrl).toString() : undefined;
@@ -14,6 +14,6 @@ export async function generateMetadata({params}:{params:Promise<{id:string}>}):P
 }
 export default async function Layout({children,params}:{children:React.ReactNode;params:Promise<{id:string}>}){
  const {id}=await params;const v=indexable?await seoVehicle(id):null;
- const schema=v?{'@context':'https://schema.org','@type':'Car',name:v.name,brand:{'@type':'Brand',name:v.brand},modelDate:String(v.year),...(v.image_url?{image:new URL(v.image_url,siteUrl).toString()}:{}),url:`${siteUrl}${vehiclePath(v.name,v.public_id)}`} : null;
+ const schema=v?{'@context':'https://schema.org','@type':'Car',name:v.name,brand:{'@type':'Brand',name:v.brand},modelDate:String(v.year),...(v.image_url?{image:new URL(v.image_url,siteUrl).toString()}:{}),url:`${siteUrl}${vehiclePath(v.name,v.public_id,v)}`} : null;
  return <>{schema&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/>}{children}</>;
 }

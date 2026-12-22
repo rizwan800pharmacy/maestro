@@ -15,3 +15,5 @@ node_modules
 **/android/app/build
 **/ios/Pods
 **/ios/build
+
+apps/whatsapp/backend/public/wa/*.sql
