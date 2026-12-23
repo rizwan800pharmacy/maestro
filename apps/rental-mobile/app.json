@@ -43,7 +43,7 @@
       "reactCompiler": true
     },
     "extra": {
-      "apiUrl": "https://maestroren.omniservex.com/backend/api/v1",
+      "apiUrl": "https://demo.maestrorentcar.com/backend/api/v1",
       "whatsappNumber": "15551740914"
     }
   }

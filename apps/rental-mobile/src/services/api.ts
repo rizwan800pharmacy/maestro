@@ -4,7 +4,7 @@ import { Platform } from "react-native";
 const configured =
   process.env.EXPO_PUBLIC_API_URL ||
   Constants.expoConfig?.extra?.apiUrl ||
-  "https://maestroren.omniservex.com/backend/api/v1";
+  "https://demo.maestrorentcar.com/backend/api/v1";
 
 const normalized = String(configured).replace(/\/$/, "");
 // Android emulators resolve localhost inside the emulator, not the development Mac.

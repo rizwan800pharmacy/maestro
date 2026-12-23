@@ -4,7 +4,7 @@ Expo / React Native app for the Maestro rental platform. The home, fleet, vehicl
 
 Booking, customer account, advanced vehicle search and informational pages open the corresponding Maestro website screens within the app. Those screens provide the website's current booking rules and verification. Native saved vehicles are stored on the device and are not yet synchronised with the website account. Customer login sessions must still be tested across separate in-app web screens.
 
-The app defaults to `https://maestroren.omniservex.com/backend/api/v1`. Override it with `EXPO_PUBLIC_API_URL` when targeting another environment. English and Arabic are supported. Animations respect the device's reduced-motion setting.
+The app defaults to `https://demo.maestrorentcar.com/backend/api/v1`. Override it with `EXPO_PUBLIC_API_URL` when targeting another environment. English and Arabic are supported. Animations respect the device's reduced-motion setting.
 
 Run `npm ci`, then `npx expo start`. Check with `npm run typecheck`, `npm run lint` and `npx expo export --platform android`.
 
