@@ -20,7 +20,7 @@
       "googleServicesFile": "./GoogleService-Info.plist",
       "appleTeamId": "P4N6V958NP",
       "supportsTablet": true,
-      "buildNumber": "3",
+      "buildNumber": "4",
       "infoPlist": {
         "UISupportedInterfaceOrientations~ipad": [
           "UIInterfaceOrientationPortrait",
@@ -38,7 +38,8 @@
         "expo-build-properties",
         {
           "ios": {
-            "useFrameworks": "dynamic"
+            "useFrameworks": "dynamic",
+            "enableSceneSupport": true
           }
         }
       ]
