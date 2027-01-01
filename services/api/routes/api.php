@@ -306,6 +306,8 @@ Route::prefix('v1/maestro-customer-auth')->group(function () {
  Route::post('/logout',[\App\Http\Controllers\Api\V1\MaestroCustomerAuthController::class,'logout'])->middleware('auth:sanctum');
 });
 
+Route::post('/v1/rental/push-devices/guest', [\App\Http\Controllers\Api\V1\MaestroGuestPushController::class,'register'])->middleware('throttle:20,1');
+
 // Maestro car rental module: public requests, protected operations and server-to-server support.
 Route::middleware(['auth:sanctum','organization.permission:notifications.manage'])->prefix('v1/rental/admin/notifications')->group(function () {
  Route::get('/providers', [\App\Http\Controllers\Api\V1\MaestroNotificationProviderController::class,'index'])->middleware('organization.permission:platform.settings.manage');
@@ -319,6 +321,8 @@ Route::middleware(['auth:sanctum','organization.permission:notifications.manage'
  Route::get('/', [\App\Http\Controllers\Api\V1\MaestroNotificationController::class,'index']);
  Route::put('/', [\App\Http\Controllers\Api\V1\MaestroNotificationController::class,'update']);
  Route::post('/preview', [\App\Http\Controllers\Api\V1\MaestroNotificationController::class,'preview']);
+ Route::get('/push', [\App\Http\Controllers\Api\V1\MaestroPushController::class,'index']);
+ Route::post('/push', [\App\Http\Controllers\Api\V1\MaestroPushController::class,'send'])->middleware('throttle:20,1');
 });
 Route::prefix('v1/rental')->group(function () {
  $c = \App\Http\Controllers\Api\V1\RentalController::class;

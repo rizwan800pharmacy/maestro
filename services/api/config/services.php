@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'maestro_firebase' => ['credentials' => env('MAESTRO_FIREBASE_CREDENTIALS', storage_path('app/private/maestro-firebase.json'))],
 
     'twilio' => [
         'sid' => env('TWILIO_ACCOUNT_SID'),
