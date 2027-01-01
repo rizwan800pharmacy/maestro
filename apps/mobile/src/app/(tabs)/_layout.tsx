@@ -24,7 +24,7 @@ function TabIcon({config,selected,main,label}:{config:{icon:Icon;active:Icon};se
   animation.start();return()=>animation.stop();
  },[progress,reduce,selected]);
  return <>
-  <Animated.View style={[styles.icon,main&&styles.mainIcon,selected&&!main&&styles.selectedIcon,{transform:[{scale:progress.interpolate({inputRange:[0,1],outputRange:[1,1.08]})}]}]}><Ionicons name={selected?config.active:config.icon} size={main?23:21} color={main?'#09271c':selected?'#ebc77d':'#adc2b1'}/></Animated.View>
+  <Animated.View style={[styles.icon,main&&styles.mainIcon,selected&&!main&&styles.selectedIcon,{transform:[{scale:progress.interpolate({inputRange:[0,1],outputRange:[1,1.08]})}]}]}><Ionicons name={selected?config.active:config.icon} size={main?23:21} color={main?'#09271c':selected?'#123c2a':'#6f8272'}/></Animated.View>
   <Text numberOfLines={1} style={[styles.label,selected&&styles.activeLabel]}>{label}</Text>
  </>;
 }
@@ -41,4 +41,4 @@ function MaestroTabBar({state,descriptors,navigation}:BottomTabBarProps){
 export default function TabsLayout(){const reduce=useReducedMotion();return <Tabs tabBar={props=><MaestroTabBar {...props}/>} screenOptions={{headerShown:false,animation:reduce?'none':'fade'}}>
  <Tabs.Screen name="search"/><Tabs.Screen name="arrivals"/><Tabs.Screen name="home"/><Tabs.Screen name="offers"/><Tabs.Screen name="account"/>
  </Tabs>;}
-const styles=StyleSheet.create({shell:{backgroundColor:'#09271c'},bar:{height:64,paddingHorizontal:6,flexDirection:'row',alignItems:'center',borderTopWidth:1,borderColor:'#315340',backgroundColor:'#09271c',overflow:'visible',elevation:10},item:{flex:1,height:64,alignItems:'center',justifyContent:'center',gap:2},mainItem:{transform:[{translateY:-5}]},icon:{width:42,height:32,alignItems:'center',justifyContent:'center',borderRadius:12},selectedIcon:{backgroundColor:'#294b34'},mainIcon:{width:43,height:43,borderRadius:22,borderWidth:3,borderColor:'#09271c',backgroundColor:'#d5b46e',shadowColor:'#000',shadowOpacity:0.25,shadowRadius:8,shadowOffset:{width:0,height:4},elevation:8},label:{color:'#b6c8b8',fontSize:10,fontWeight:'600',textAlign:'center'},activeLabel:{color:'#ebc77d',fontWeight:'700'}});
+const styles=StyleSheet.create({shell:{backgroundColor:'#ffffff'},bar:{height:64,paddingHorizontal:6,flexDirection:'row',alignItems:'center',borderTopWidth:1,borderColor:'#dce5da',backgroundColor:'#ffffff',overflow:'visible',elevation:10},item:{flex:1,height:64,alignItems:'center',justifyContent:'center',gap:2},mainItem:{transform:[{translateY:-5}]},icon:{width:42,height:32,alignItems:'center',justifyContent:'center',borderRadius:12},selectedIcon:{backgroundColor:'#e9efe4'},mainIcon:{width:43,height:43,borderRadius:22,borderWidth:3,borderColor:'#ffffff',backgroundColor:'#d5b46e',shadowColor:'#000',shadowOpacity:0.25,shadowRadius:8,shadowOffset:{width:0,height:4},elevation:8},label:{color:'#6d8270',fontSize:10,fontWeight:'600',textAlign:'center'},activeLabel:{color:'#123c2a',fontWeight:'700'}});
